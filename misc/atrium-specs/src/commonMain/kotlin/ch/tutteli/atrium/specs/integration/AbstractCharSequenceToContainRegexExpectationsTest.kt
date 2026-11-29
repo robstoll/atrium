@@ -4,118 +4,134 @@ import ch.tutteli.atrium.api.fluent.en_GB.*
 import ch.tutteli.atrium.api.verbs.internal.expect
 import ch.tutteli.atrium.creating.Expect
 import ch.tutteli.atrium.specs.*
-import org.spekframework.spek2.style.specification.Suite
+import ch.tutteli.atrium.specs.integration.CharSequenceToContainSpecBase.Companion.noMatchFoundDescr
+import ch.tutteli.atrium.specs.integration.CharSequenceToContainSpecBase.Companion.numberOfOccurrences
+import ch.tutteli.atrium.specs.integration.CharSequenceToContainSpecBase.Companion.separator
+import ch.tutteli.atrium.specs.integration.CharSequenceToContainSpecBase.Companion.stringMatchingRegex
+import ch.tutteli.atrium.specs.integration.CharSequenceToContainSpecBase.Companion.toContainDescr
+import ch.tutteli.atrium.specs.integration.CharSequenceToContainSpecBase.Companion.toContainIgnoringCase
+import ch.tutteli.atrium.testfactories.TestFactory
+import ch.tutteli.atrium.translations.DescriptionCharSequenceExpectation
 
+@Suppress("FunctionName")
 abstract class AbstractCharSequenceToContainRegexExpectationsTest(
-    toContainRegex: String,
-    toContainAtLeastPair: Pair<(String, String) -> String, Fun3<CharSequence, Int, String, Array<out String>>>,
-    toContainAtLeastIgnoringCasePair: Pair<(String, String) -> String, Fun3<CharSequence, Int, String, Array<out String>>>,
+    private val toContainAtLeastPair: Pair<(String, String) -> String, Fun3<CharSequence, Int, String, Array<out String>>>,
+    private val toContainAtLeastIgnoringCasePair: Pair<(String, String) -> String, Fun3<CharSequence, Int, String, Array<out String>>>,
     //TODO usually the shortcut is tested individually on a level lower and not expected as we did it here (search for ShortcutSpec or similar)
-    toContainShortcutPair: Pair<(String, String) -> String, Fun2<CharSequence, String, Array<out String>>>,
-    toContainAtMostPair: Pair<(String, String) -> String, Fun3<CharSequence, Int, String, Array<out String>>>,
-    toContainAtMostIgnoringCasePair: Pair<(String, String) -> String, Fun3<CharSequence, Int, String, Array<out String>>>,
-    describePrefix: String = "[Atrium] "
-) : CharSequenceToContainSpecBase({
+    private val toContainShortcutPair: Pair<(String, String) -> String, Fun2<CharSequence, String, Array<out String>>>,
+    private val toContainAtMostPair: Pair<(String, String) -> String, Fun3<CharSequence, Int, String, Array<out String>>>,
+    private val toContainAtMostIgnoringCasePair: Pair<(String, String) -> String, Fun3<CharSequence, Int, String, Array<out String>>>
+) : ExpectationFunctionBaseTest() {
 
-    val toContainAtLeast = toContainAtLeastPair.second
-    val toContainAtLeastIgnoringCase = toContainAtLeastIgnoringCasePair.second
-    val toContainShortcut = toContainShortcutPair.second
-    val toContainAtMost = toContainAtMostPair.second
-    val toContainAtMostIgnoringCase = toContainAtMostIgnoringCasePair.second
+    val toContainAtLeastSpec = toContainAtLeastPair.second
+    val toContainAtLeastIgnoringCaseSpec = toContainAtLeastIgnoringCasePair.second
+    val toContainShortcutSpec = toContainShortcutPair.second
+    val toContainAtMostSpec = toContainAtMostPair.second
+    val toContainAtMostIgnoringCaseSpec = toContainAtMostIgnoringCasePair.second
 
+    @TestFactory
+    fun subjectLessTest() = subjectLessTestFactory(
+        toContainAtLeastSpec.forSubjectLessTest(2, "a|b", arrayOf()),
+        toContainAtLeastIgnoringCaseSpec.forSubjectLessTest(2, "a|b", arrayOf()),
+        toContainShortcutSpec.forSubjectLessTest("a|b", arrayOf()),
+        toContainAtMostSpec.forSubjectLessTest(2, "a|b", arrayOf()),
+        toContainAtMostIgnoringCaseSpec.forSubjectLessTest(2, "a|b", arrayOf())
+    )
 
-    include(object : SubjectLessSpec<CharSequence>(
-        describePrefix,
-        toContainAtLeast.forSubjectLessTest(2, "a|b", arrayOf()),
-        toContainAtLeastIgnoringCase.forSubjectLessTest(2, "a|b", arrayOf()),
-        toContainShortcut.forSubjectLessTest("a|b", arrayOf()),
-        toContainAtMost.forSubjectLessTest(2, "a|b", arrayOf()),
-        toContainAtMostIgnoringCase.forSubjectLessTest(2, "a|b", arrayOf())
-    ) {})
+    fun Expect<CharSequence>.toContainAtLeastFun(atLeast: Int, a: String, vararg aX: String) =
+        toContainAtLeastSpec(this, atLeast, a, aX)
 
-    fun describeFun(vararg funName: String, body: Suite.() -> Unit) =
-        describeFunTemplate(describePrefix, funName, body = body)
+    fun Expect<CharSequence>.toContainAtLeastIgnoringCaseFun(atLeast: Int, a: String, vararg aX: String) =
+        toContainAtLeastIgnoringCaseSpec(this, atLeast, a, aX)
 
+    fun Expect<CharSequence>.toContainShortcutFun(a: String, vararg aX: String) = toContainShortcutSpec(this, a, aX)
 
-    val text : CharSequence = "Hello my name is Robert"
+    fun Expect<CharSequence>.toContainAtMostFun(atMost: Int, a: String, vararg aX: String) =
+        toContainAtMostSpec(this, atMost, a, aX)
+
+    fun Expect<CharSequence>.toContainAtMostIgnoringCaseFun(atMost: Int, a: String, vararg aX: String) =
+        toContainAtMostIgnoringCaseSpec(this, atMost, a, aX)
+
+    val text: CharSequence = "Hello my name is Robert"
     val hello = "[hH][ea]llo"
     val roberto = "Roberto?"
 
-    fun Expect<CharSequence>.toContainAtLeastFun(atLeast: Int, a: String, vararg aX: String) =
-        toContainAtLeast(this, atLeast, a, aX)
-
-    fun Expect<CharSequence>.toContainAtLeastIgnoringCaseFun(atLeast: Int, a: String, vararg aX: String) =
-        toContainAtLeastIgnoringCase(this, atLeast, a, aX)
-
-
-    fun Expect<CharSequence>.toContainShortcutFun(a: String, vararg aX: String) = toContainShortcut(this, a, aX)
-
-    fun Expect<CharSequence>.toContainAtMostFun(atLeast: Int, a: String, vararg aX: String) =
-        toContainAtMost(this, atLeast, a, aX)
-
-    fun Expect<CharSequence>.toContainAtMostIgnoringCaseFun(atLeast: Int, a: String, vararg aX: String) =
-        toContainAtMostIgnoringCase(this, atLeast, a, aX)
-
     val regexWithIndent = "$indentRootBulletPoint$listBulletPoint$stringMatchingRegex"
 
-    describeFun(toContainRegex) {
-        context("throws an ${IllegalArgumentException::class.simpleName}") {
-            it("if an erroneous pattern is passed to `${toContainAtLeast.name}` as first argument") {
-                expect {
-                    expect("a" as CharSequence).toContainAtLeastFun(1, "notA(validPattern")
-                }.toThrow<IllegalArgumentException>()
-            }
-            it("if an erroneous pattern is passed to `${toContainAtLeast.name}` as second argument") {
-                expect {
-                    expect("a" as CharSequence).toContainAtLeastFun(1, "h(a|e)llo", "notA(validPattern")
-                }.toThrow<IllegalArgumentException>()
-            }
-            it("if an erroneous pattern is passed to `${toContainAtLeastIgnoringCase.name}` as first argument") {
-                expect {
-                    expect("a" as CharSequence).toContainAtLeastIgnoringCaseFun(1, "notA(validPattern")
-                }.toThrow<IllegalArgumentException>()
-            }
-            it("if an erroneous pattern is passed to `${toContainAtLeastIgnoringCase.name}` as second argument") {
-                expect {
-                    expect("a" as CharSequence).toContainAtLeastIgnoringCaseFun(1, "h(a|e)llo", "notA(validPattern")
-                }.toThrow<IllegalArgumentException>()
-            }
-
-            it("if an erroneous pattern is passed to `${toContainShortcut.name}` as first argument") {
-                expect {
-                    expect("a" as CharSequence).toContainShortcutFun("notA(validPattern")
-                }.toThrow<IllegalArgumentException>()
-            }
-            it("if an erroneous pattern is passed to `${toContainShortcut.name}` as second argument") {
-                expect {
-                    expect("a" as CharSequence).toContainShortcutFun("h(a|e)llo", "notA(validPattern")
-                }.toThrow<IllegalArgumentException>()
-            }
-
-            it("if an erroneous pattern is passed to `${toContainAtMost.name}` as first argument") {
-                expect {
-                    expect("a" as CharSequence).toContainAtMostFun(2, "notA(validPattern")
-                }.toThrow<IllegalArgumentException>()
-            }
-            it("if an erroneous pattern is passed to `${toContainAtMost.name}` as second argument") {
-                expect {
-                    expect("a" as CharSequence).toContainAtMostFun(2, "h(a|e)llo", "notA(validPattern")
-                }.toThrow<IllegalArgumentException>()
-            }
-
-            it("if an erroneous pattern is passed to `${toContainAtMostIgnoringCase.name}` as first argument") {
-                expect {
-                    expect("a" as CharSequence).toContainAtMostIgnoringCaseFun(2, "notA(validPattern")
-                }.toThrow<IllegalArgumentException>()
-            }
-            it("if an erroneous pattern is passed to `${toContainAtMostIgnoringCase.name}` as second argument") {
-                expect {
-                    expect("a" as CharSequence).toContainAtMostIgnoringCaseFun(2, "h(a|e)llo", "notA(validPattern")
-                }.toThrow<IllegalArgumentException>()
-            }
+    @TestFactory
+    fun toContainRegex__erroneous_pattern__throws_an_IllegalArgumentException() = testFactory(
+        toContainAtLeastSpec,
+        toContainAtLeastIgnoringCaseSpec,
+        toContainShortcutSpec,
+        toContainAtMostSpec,
+        toContainAtMostIgnoringCaseSpec
+    ) {
+        it("if an erroneous pattern is passed to `${toContainAtLeastSpec.name}` as first argument") {
+            expect {
+                expect("a" as CharSequence).toContainAtLeastFun(1, "notA(validPattern")
+            }.toThrow<IllegalArgumentException>()
+        }
+        it("if an erroneous pattern is passed to `${toContainAtLeastSpec.name}` as second argument") {
+            expect {
+                expect("a" as CharSequence).toContainAtLeastFun(1, "h(a|e)llo", "notA(validPattern")
+            }.toThrow<IllegalArgumentException>()
+        }
+        it("if an erroneous pattern is passed to `${toContainAtLeastIgnoringCaseSpec.name}` as first argument") {
+            expect {
+                expect("a" as CharSequence).toContainAtLeastIgnoringCaseFun(1, "notA(validPattern")
+            }.toThrow<IllegalArgumentException>()
+        }
+        it("if an erroneous pattern is passed to `${toContainAtLeastIgnoringCaseSpec.name}` as second argument") {
+            expect {
+                expect("a" as CharSequence).toContainAtLeastIgnoringCaseFun(1, "h(a|e)llo", "notA(validPattern")
+            }.toThrow<IllegalArgumentException>()
         }
 
-        context("text $text") {
+        it("if an erroneous pattern is passed to `${toContainShortcutSpec.name}` as first argument") {
+            expect {
+                expect("a" as CharSequence).toContainShortcutFun("notA(validPattern")
+            }.toThrow<IllegalArgumentException>()
+        }
+        it("if an erroneous pattern is passed to `${toContainShortcutSpec.name}` as second argument") {
+            expect {
+                expect("a" as CharSequence).toContainShortcutFun("h(a|e)llo", "notA(validPattern")
+            }.toThrow<IllegalArgumentException>()
+        }
+
+        it("if an erroneous pattern is passed to `${toContainAtMostSpec.name}` as first argument") {
+            expect {
+                expect("a" as CharSequence).toContainAtMostFun(2, "notA(validPattern")
+            }.toThrow<IllegalArgumentException>()
+        }
+        it("if an erroneous pattern is passed to `${toContainAtMostSpec.name}` as second argument") {
+            expect {
+                expect("a" as CharSequence).toContainAtMostFun(2, "h(a|e)llo", "notA(validPattern")
+            }.toThrow<IllegalArgumentException>()
+        }
+
+        it("if an erroneous pattern is passed to `${toContainAtMostIgnoringCaseSpec.name}` as first argument") {
+            expect {
+                expect("a" as CharSequence).toContainAtMostIgnoringCaseFun(2, "notA(validPattern")
+            }.toThrow<IllegalArgumentException>()
+        }
+        it("if an erroneous pattern is passed to `${toContainAtMostIgnoringCaseSpec.name}` as second argument") {
+            expect {
+                expect("a" as CharSequence).toContainAtMostIgnoringCaseFun(2, "h(a|e)llo", "notA(validPattern")
+            }.toThrow<IllegalArgumentException>()
+        }
+    }
+
+    @TestFactory
+    fun toContainRegex__text_cases() = testFactory(
+        toContainAtLeastSpec,
+        toContainAtLeastIgnoringCaseSpec,
+        toContainShortcutSpec,
+        toContainAtMostSpec,
+        toContainAtMostIgnoringCaseSpec
+    ) {
+        val atMost = DescriptionCharSequenceExpectation.AT_MOST.getDefault()
+
+        describe("text $text") {
             it("${toContainAtLeastPair.first("'$hello'", "once")} does not throw") {
                 expect(text).toContainAtLeastFun(1, hello)
             }
@@ -192,4 +208,4 @@ abstract class AbstractCharSequenceToContainRegexExpectationsTest(
             }
         }
     }
-})
+}
