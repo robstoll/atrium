@@ -58,8 +58,12 @@ abstract class AbstractCharSequenceToContainRegexExpectationsTest(
 
     val regexWithIndent = "$indentRootBulletPoint$listBulletPoint$stringMatchingRegex"
 
+    // pattern compilation is delegated to the underlying regex engine: on JVM an erroneous pattern results in a
+    // PatternSyntaxException (an IllegalArgumentException) whereas on JS it results in a SyntaxError from the
+    // underlying RegExp which is neither an Exception nor an IllegalArgumentException; hence we can only assert
+    // that compiling the pattern throws
     @TestFactory
-    fun toContainRegex__erroneous_pattern__throws_an_IllegalArgumentException() = testFactory(
+    fun toContainRegex__erroneous_pattern__throws_an_exception() = testFactory(
         toContainAtLeastSpec,
         toContainAtLeastIgnoringCaseSpec,
         toContainShortcutSpec,
@@ -69,55 +73,55 @@ abstract class AbstractCharSequenceToContainRegexExpectationsTest(
         it("if an erroneous pattern is passed to `${toContainAtLeastSpec.name}` as first argument") {
             expect {
                 expect("a" as CharSequence).toContainAtLeastFun(1, "notA(validPattern")
-            }.toThrow<IllegalArgumentException>()
+            }.toThrow<Throwable>()
         }
         it("if an erroneous pattern is passed to `${toContainAtLeastSpec.name}` as second argument") {
             expect {
                 expect("a" as CharSequence).toContainAtLeastFun(1, "h(a|e)llo", "notA(validPattern")
-            }.toThrow<IllegalArgumentException>()
+            }.toThrow<Throwable>()
         }
         it("if an erroneous pattern is passed to `${toContainAtLeastIgnoringCaseSpec.name}` as first argument") {
             expect {
                 expect("a" as CharSequence).toContainAtLeastIgnoringCaseFun(1, "notA(validPattern")
-            }.toThrow<IllegalArgumentException>()
+            }.toThrow<Throwable>()
         }
         it("if an erroneous pattern is passed to `${toContainAtLeastIgnoringCaseSpec.name}` as second argument") {
             expect {
                 expect("a" as CharSequence).toContainAtLeastIgnoringCaseFun(1, "h(a|e)llo", "notA(validPattern")
-            }.toThrow<IllegalArgumentException>()
+            }.toThrow<Throwable>()
         }
 
         it("if an erroneous pattern is passed to `${toContainShortcutSpec.name}` as first argument") {
             expect {
                 expect("a" as CharSequence).toContainShortcutFun("notA(validPattern")
-            }.toThrow<IllegalArgumentException>()
+            }.toThrow<Throwable>()
         }
         it("if an erroneous pattern is passed to `${toContainShortcutSpec.name}` as second argument") {
             expect {
                 expect("a" as CharSequence).toContainShortcutFun("h(a|e)llo", "notA(validPattern")
-            }.toThrow<IllegalArgumentException>()
+            }.toThrow<Throwable>()
         }
 
         it("if an erroneous pattern is passed to `${toContainAtMostSpec.name}` as first argument") {
             expect {
                 expect("a" as CharSequence).toContainAtMostFun(2, "notA(validPattern")
-            }.toThrow<IllegalArgumentException>()
+            }.toThrow<Throwable>()
         }
         it("if an erroneous pattern is passed to `${toContainAtMostSpec.name}` as second argument") {
             expect {
                 expect("a" as CharSequence).toContainAtMostFun(2, "h(a|e)llo", "notA(validPattern")
-            }.toThrow<IllegalArgumentException>()
+            }.toThrow<Throwable>()
         }
 
         it("if an erroneous pattern is passed to `${toContainAtMostIgnoringCaseSpec.name}` as first argument") {
             expect {
                 expect("a" as CharSequence).toContainAtMostIgnoringCaseFun(2, "notA(validPattern")
-            }.toThrow<IllegalArgumentException>()
+            }.toThrow<Throwable>()
         }
         it("if an erroneous pattern is passed to `${toContainAtMostIgnoringCaseSpec.name}` as second argument") {
             expect {
                 expect("a" as CharSequence).toContainAtMostIgnoringCaseFun(2, "h(a|e)llo", "notA(validPattern")
-            }.toThrow<IllegalArgumentException>()
+            }.toThrow<Throwable>()
         }
     }
 
@@ -146,9 +150,11 @@ abstract class AbstractCharSequenceToContainRegexExpectationsTest(
                     expect(text).toContainAtLeastFun(1, roberto.toLowerCase())
                 }.toThrow<AssertionError> {
                     message {
+                        // a Regex is rendered via toString() which is platform dependent: JVM returns the pattern
+                        // itself whereas JS returns /pattern/flags
                         toContain(
                             "$rootBulletPoint$toContainDescr: $separator" +
-                                "$regexWithIndent: ${roberto.toLowerCase()}",
+                                "$regexWithIndent: ${roberto.toLowerCase().toRegex()}",
                             noMatchFoundDescr
                         )
                     }
@@ -185,7 +191,7 @@ abstract class AbstractCharSequenceToContainRegexExpectationsTest(
                     message {
                         toContain(
                             "$rootBulletPoint$toContainDescr: $separator" +
-                                "$regexWithIndent: [a-z]",
+                                "$regexWithIndent: ${"[a-z]".toRegex()}",
                             "$numberOfOccurrences: 17",
                             "$atMost: 16"
                         )
