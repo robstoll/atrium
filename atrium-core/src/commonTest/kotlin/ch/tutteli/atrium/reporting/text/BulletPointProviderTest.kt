@@ -15,7 +15,7 @@ import kotlin.reflect.KClass
 
 @OptIn(ExperimentalWithOptions::class)
 @ExperimentalComponentFactoryContainer
-class BulletPointProviderSpec : Spek({
+class BulletPointProviderTest : Spek({
 
     fun <T> expectWitNewBulletPoint(newBulletPoint: Pair<KClass<out BulletPointIdentifier>, String>, t: T) =
         expect(t).withOptions {
