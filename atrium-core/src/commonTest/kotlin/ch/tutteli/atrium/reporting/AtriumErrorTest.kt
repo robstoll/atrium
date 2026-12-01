@@ -10,7 +10,7 @@ import ch.tutteli.atrium.reporting.translating.Untranslatable
 import org.spekframework.spek2.Spek
 import org.spekframework.spek2.style.specification.describe
 
-class AtriumErrorSpec : Spek({
+class AtriumErrorTest : Spek({
     describe("creating an AtriumError") {
         it("has `null` as cause - regression for #303") {
             val e = AtriumError.create(
