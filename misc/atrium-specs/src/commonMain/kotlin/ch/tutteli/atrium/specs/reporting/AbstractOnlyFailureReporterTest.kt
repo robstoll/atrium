@@ -23,7 +23,7 @@ import io.mockk.*
 import org.spekframework.spek2.Spek
 import org.spekframework.spek2.style.specification.Suite
 
-abstract class OnlyFailureReporterSpec(
+abstract class AbstractOnlyFailureReporterTest(
     testeeFactory: (AssertionFormatterFacade) -> Reporter,
     describePrefix: String = "[Atrium] "
 ) : Spek({
