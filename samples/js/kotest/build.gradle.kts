@@ -35,7 +35,7 @@ kotlin {
                 implementation("ch.tutteli.atrium:atrium-fluent-js:1.3.0") {
                     exclude(group = "ch.tutteli.atrium", module = "atrium-test-factory")
                 }
-                implementation("io.kotest:kotest-framework-engine:6.2.3")
+                implementation("io.kotest:kotest-framework-engine:6.2.7")
             }
         }
     }
