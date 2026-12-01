@@ -1,13 +1,17 @@
 package ch.tutteli.atrium.specs.reporting
 
 import ch.tutteli.atrium.api.fluent.en_GB.toBeEmpty
+import ch.tutteli.atrium.api.fluent.en_GB.toContain
 import ch.tutteli.atrium.api.verbs.internal.expect
+import ch.tutteli.atrium.api.verbs.internal.testFactory
 import ch.tutteli.atrium.assertions.Assertion
 import ch.tutteli.atrium.assertions.AssertionGroup
 import ch.tutteli.atrium.assertions.DescriptiveAssertion
 import ch.tutteli.atrium.assertions.RootAssertionGroupType
 import ch.tutteli.atrium.assertions.builders.assertionBuilder
 import ch.tutteli.atrium.assertions.builders.root
+import ch.tutteli.atrium.reporting.AssertionFormatter
+import ch.tutteli.atrium.reporting.AssertionFormatterController
 import ch.tutteli.atrium.reporting.AssertionFormatterFacade
 import ch.tutteli.atrium.reporting.Reporter
 import ch.tutteli.atrium.reporting.impl.AssertionFormatterControllerBasedFacade
@@ -17,35 +21,34 @@ import ch.tutteli.atrium.reporting.text.impl.DefaultTextObjectFormatter
 import ch.tutteli.atrium.reporting.text.impl.TextFallbackAssertionFormatter
 import ch.tutteli.atrium.reporting.translating.UsingDefaultTranslator
 import ch.tutteli.atrium.specs.AssertionVerb
-import ch.tutteli.atrium.specs.describeFunTemplate
+import ch.tutteli.atrium.testfactories.TestFactory
 import ch.tutteli.atrium.translations.DescriptionAnyExpectation.TO_EQUAL
-import io.mockk.*
-import org.spekframework.spek2.Spek
-import org.spekframework.spek2.style.specification.Suite
 
+@Suppress("FunctionName")
 abstract class AbstractOnlyFailureReporterTest(
-    testeeFactory: (AssertionFormatterFacade) -> Reporter,
-    describePrefix: String = "[Atrium] "
-) : Spek({
+    private val testeeFactory: (AssertionFormatterFacade) -> Reporter
+) {
 
-    fun describeFun(vararg funName: String, body: Suite.() -> Unit) =
-        describeFunTemplate(describePrefix, funName, body = body)
+    private val translator = UsingDefaultTranslator()
+    private val objectFormatter = DefaultTextObjectFormatter(translator)
 
-    val translator = UsingDefaultTranslator()
-    val objectFormatter = DefaultTextObjectFormatter(translator)
+    private val facade = AssertionFormatterControllerBasedFacade(DefaultAssertionFormatterController())
 
-    val facade = AssertionFormatterControllerBasedFacade(DefaultAssertionFormatterController())
-    facade.register {
-        TextFallbackAssertionFormatter(
-            mapOf(RootAssertionGroupType::class to "[]"),
-            it,
-            TextAssertionPairFormatter.newSameLine(objectFormatter, translator),
-            objectFormatter
-        )
+    init {
+        facade.register {
+            TextFallbackAssertionFormatter(
+                mapOf(RootAssertionGroupType::class to "[]"),
+                it,
+                TextAssertionPairFormatter.newSameLine(objectFormatter, translator),
+                objectFormatter
+            )
+        }
     }
-    val testee = testeeFactory(facade)
 
-    describeFun(testee::format.name) {
+    private val testee = testeeFactory(facade)
+
+    @TestFactory
+    fun format() = testFactory {
         val sb = StringBuilder()
         val assertion = object : Assertion {
             override fun holds() = true
@@ -72,29 +75,46 @@ abstract class AbstractOnlyFailureReporterTest(
             .withAssertions(listOf(assertion, basicAssertion, basicAssertionAnonymous, assertionGroupAnonymous))
             .build()
 
-        mapOf(
-            "object: ${Assertion::class.simpleName}" to assertion,
-            "object: ${DescriptiveAssertion::class.simpleName}" to basicAssertionAnonymous,
-            "${basicAssertion::class.simpleName}" to basicAssertion,
-            "object: ${AssertionGroup::class.simpleName}" to assertionGroupAnonymous,
-            "${assertionGroup::class.simpleName}" to assertionGroup
-        ).forEach { (typeRepresentation, assertion) ->
-            it("does not append anything if $typeRepresentation holds") {
-                testee.format(assertion, sb)
-                expect(sb).toBeEmpty()
+        describe(testee::format.name) {
+            mapOf(
+                "object: ${Assertion::class.simpleName}" to assertion,
+                "object: ${DescriptiveAssertion::class.simpleName}" to basicAssertionAnonymous,
+                "${basicAssertion::class.simpleName}" to basicAssertion,
+                "object: ${AssertionGroup::class.simpleName}" to assertionGroupAnonymous,
+                "${assertionGroup::class.simpleName}" to assertionGroup
+            ).forEach { (typeRepresentation, assertion) ->
+                it("does not append anything if $typeRepresentation holds") {
+                    testee.format(assertion, sb)
+                    expect(sb).toBeEmpty()
+                }
             }
-        }
 
-        context("dependencies") {
-            val assertionFormatterFacade = mockk<AssertionFormatterFacade>()
-            every { assertionFormatterFacade.format(any(), any(), any()) } just Runs
+            describe("dependencies") {
+                val assertionFormatterFacade = RecordingAssertionFormatterFacade()
+                val testeeWithMockedFacade = testeeFactory(assertionFormatterFacade)
 
-            val testeeWithMockedFacade = testeeFactory(assertionFormatterFacade)
-
-            it("delegates to ${assertionFormatterFacade::class.simpleName}") {
-                testeeWithMockedFacade.format(basicAssertion, sb)
-                verify { assertionFormatterFacade.format(eq(basicAssertion), eq(sb), any()) }
+                it("delegates to ${AssertionFormatterFacade::class.simpleName}") {
+                    testeeWithMockedFacade.format(basicAssertion, sb)
+                    expect(assertionFormatterFacade.formatted).toContain(basicAssertion)
+                }
             }
         }
     }
-})
+}
+
+private class RecordingAssertionFormatterFacade : AssertionFormatterFacade {
+
+    val formatted = mutableListOf<Assertion>()
+
+    override fun format(
+        assertion: Assertion,
+        sb: StringBuilder,
+        assertionFilter: (Assertion) -> Boolean
+    ) {
+        formatted.add(assertion)
+    }
+
+    override fun register(assertionFormatterFactory: (AssertionFormatterController) -> AssertionFormatter) {
+        throw UnsupportedOperationException("not required in ${RecordingAssertionFormatterFacade::class.simpleName}")
+    }
+}
