@@ -32,6 +32,7 @@ kotlin {
                 api(libs.tutteli.spek)
                 api(libs.mockitoKotlin)
                 api(kotlin("test-junit5"))
+                api(project.dependencies.platform(libs.junit.bom))
                 api(libs.junit.platform.commons)
 
                 //TODO 1.5.0 remove once we moved away from spek
