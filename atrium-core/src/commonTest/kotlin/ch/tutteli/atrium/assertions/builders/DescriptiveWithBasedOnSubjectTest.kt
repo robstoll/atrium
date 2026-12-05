@@ -8,7 +8,7 @@ import ch.tutteli.atrium.logic.utils.expectLambda
 import ch.tutteli.atrium.specs.SubjectLessSpec
 import org.spekframework.spek2.Spek
 
-class DescriptiveWithBasedOnSubjectSpec : Spek({
+class DescriptiveWithBasedOnSubjectTest : Spek({
 
     fun addDescriptive(f: (Expect<Int>, Descriptive.HoldsOption) -> Assertion) = expectLambda<Int> {
         _logic.append(f(this, assertionBuilder.descriptive))
