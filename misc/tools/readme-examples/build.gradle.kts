@@ -8,6 +8,7 @@ kotlin {
     sourceSets {
         main {
             dependencies {
+                implementation(project.dependencies.platform(libs.junit.bom))
                 implementation(libs.junit.platform.console)
                 implementation(kotlin("test"))
                 runtimeOnly(kotlin("reflect"))

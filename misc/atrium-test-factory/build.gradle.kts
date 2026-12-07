@@ -22,6 +22,7 @@ kotlin {
 
         jvmMain {
             dependencies {
+                api(project.dependencies.platform(libs.junit.bom))
                 api(libs.junit.jupiter.api)
             }
         }
