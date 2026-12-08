@@ -1,20 +1,22 @@
 package ch.tutteli.atrium.assertions.builders
 
 import ch.tutteli.atrium.assertions.Assertion
-import ch.tutteli.atrium.core.falseProvider
 import ch.tutteli.atrium.creating.Expect
 import ch.tutteli.atrium.logic._logic
 import ch.tutteli.atrium.logic.utils.expectLambda
-import ch.tutteli.atrium.specs.SubjectLessSpec
-import org.spekframework.spek2.Spek
+import ch.tutteli.atrium.specs.integration.ExpectationFunctionBaseTest
+import ch.tutteli.atrium.testfactories.TestFactory
 
-class DescriptiveWithBasedOnSubjectSpec : Spek({
+@Suppress("FunctionName")
+class DescriptiveWithBasedOnSubjectTest : ExpectationFunctionBaseTest() {
 
-    fun addDescriptive(f: (Expect<Int>, Descriptive.HoldsOption) -> Assertion) = expectLambda<Int> {
-        _logic.append(f(this, assertionBuilder.descriptive))
-    }
+    private fun addDescriptive(f: (Expect<Int>, Descriptive.HoldsOption) -> Assertion) =
+        expectLambda<Int> {
+            _logic.append(f(this, assertionBuilder.descriptive))
+        }
 
-    include(object : SubjectLessSpec<Int>("",
+    @TestFactory
+    fun subjectLessTest() = subjectLessTestFactory(
         "withTest" to addDescriptive { expect, builder ->
             builder.withTest(expect) { it < 3 }
                 .withDescriptionAndRepresentation("what ever", 1)
@@ -43,28 +45,32 @@ class DescriptiveWithBasedOnSubjectSpec : Spek({
         },
         "showOnlyIf" to addDescriptive { expect, builder ->
             builder.failing
-                .withHelpOnFailure { assertionBuilder.explanatory.withExplanation("any hint").build() }
-                .showBasedOnSubjectOnlyIf(expect) {
-                    ifDefined {
-                        it < 3
-                    } ifAbsent falseProvider
+                .withHelpOnFailureBasedOnDefinedSubject(
+                    expect,
+                    showOnlyIf = { it < 3 }
+                ) {
+                    assertionBuilder.explanatory.withExplanation("any hint").build()
                 }
                 .withDescriptionAndRepresentation("what ever", 1)
                 .build()
         },
         "showOnlyIfSubjectDefined" to addDescriptive { expect, builder ->
             builder.failing
-                .withHelpOnFailure { assertionBuilder.explanatory.withExplanation("any hint").build() }
+                .withHelpOnFailure {
+                    assertionBuilder.explanatory.withExplanation("any hint").build()
+                }
                 .showOnlyIfSubjectDefined(expect)
                 .withDescriptionAndRepresentation("what ever", 1)
                 .build()
         },
         "showBasedOnDefinedSubjectOnlyIf" to addDescriptive { expect, builder ->
             builder.failing
-                .withHelpOnFailure { assertionBuilder.explanatory.withExplanation("any hint").build() }
+                .withHelpOnFailure {
+                    assertionBuilder.explanatory.withExplanation("any hint").build()
+                }
                 .showBasedOnDefinedSubjectOnlyIf(expect) { it < 3 }
                 .withDescriptionAndRepresentation("what ever", 1)
                 .build()
         }
-    ) {})
-})
+    )
+}
