@@ -1,5 +1,6 @@
 package ch.tutteli.atrium.api.fluent.en_GB
 
+import kotlin.test.Test
 
 class FeatureExpectationsItsTest : ch.tutteli.atrium.specs.integration.AbstractFeatureExpectationsTest(
     propertyImmediate,
@@ -45,33 +46,33 @@ class FeatureExpectationsItsTest : ch.tutteli.atrium.specs.integration.AbstractF
     f5EmptyAssertionCreator,
 
     isAbleToEvaluateDescription = true,
-    return0ImmediateFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset})",
-    return1ImmediateFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 1})",
-    return2ImmediateFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 2})",
-    return3ImmediateFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 3})",
-    return4ImmediateFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 4})",
-    return5ImmediateFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 5})",
-    return0LazyFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 6})",
-    return1LazyFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 7})",
-    return2LazyFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 8})",
-    return3LazyFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 9})",
-    return4LazyFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 10})",
-    return5LazyFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 11})",
+    return0ImmediateFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset})",
+    return1ImmediateFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 1})",
+    return2ImmediateFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 2})",
+    return3ImmediateFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 3})",
+    return4ImmediateFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 4})",
+    return5ImmediateFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 5})",
+    return0LazyFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 6})",
+    return1LazyFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 7})",
+    return2LazyFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 8})",
+    return3LazyFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 9})",
+    return4LazyFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 10})",
+    return5LazyFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 11})",
 
-    return0NullableFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 14})",
-    return1NullableFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 15})",
-    return2NullableFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 16})",
-    return3NullableFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 17})",
-    return4NullableFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 18})",
-    return5NullableFeatureInfo = "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 19})",
+    return0NullableFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 14})",
+    return1NullableFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 15})",
+    return2NullableFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 16})",
+    return3NullableFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 17})",
+    return4NullableFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 18})",
+    return5NullableFeatureInfo = "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 19})",
 
-    lazyWithNestedImmediateFeatureInfo =  "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 32})",
-    lazyWithNestedLazyFeatureInfo =  "its.definedIn(FeatureExpectationsItsSpec.kt:${offset + 37})"
+    lazyWithNestedImmediateFeatureInfo =  "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 32})",
+    lazyWithNestedLazyFeatureInfo =  "its.definedIn(FeatureExpectationsItsTest.kt:${offset + 37})"
 ) {
 
     companion object {
         //@formatter:off
-        const val offset = 77
+        const val offset = 78
         val propertyImmediate: F = { its { nonNullValue }.toContain("hello" ) }
         val propertyLazy: F = { its({ nonNullValue }) { toContain("hello" ) } }
         val f0Immediate: F = { its { return0() }.toContain("hello" ) }
@@ -124,5 +125,7 @@ class FeatureExpectationsItsTest : ch.tutteli.atrium.specs.integration.AbstractF
         val f5EmptyAssertionCreator: F =
             { its({ return5("a", 1, true, 1.2, 'b') }) {} }
     }
-}
 
+    @Test
+    fun trigger_run_gutter() = Unit
+}

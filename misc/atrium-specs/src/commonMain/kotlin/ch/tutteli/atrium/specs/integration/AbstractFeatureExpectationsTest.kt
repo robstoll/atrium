@@ -2,12 +2,14 @@ package ch.tutteli.atrium.specs.integration
 
 import ch.tutteli.atrium.api.fluent.en_GB.*
 import ch.tutteli.atrium.api.verbs.internal.expect
+import ch.tutteli.atrium.api.verbs.internal.testFactory
+import ch.tutteli.atrium.api.verbs.internal.testfactories.ExpectTestExecutableForTests
 import ch.tutteli.atrium.creating.ErrorMessages
 import ch.tutteli.atrium.creating.Expect
 import ch.tutteli.atrium.logic.utils.expectLambda
 import ch.tutteli.atrium.specs.*
-import org.spekframework.spek2.Spek
-import org.spekframework.spek2.style.specification.Suite
+import ch.tutteli.atrium.testfactories.TestFactory
+import ch.tutteli.atrium.testfactories.TestFactoryBuilder
 
 @Suppress("UNUSED_PARAMETER")
 data class TestData(val nonNullValue: String, val nullableValue: Int?) {
@@ -26,109 +28,104 @@ data class TestData(val nonNullValue: String, val nullableValue: Int?) {
 }
 typealias F = Expect<TestData>.() -> Unit
 
+@Suppress("FunctionName")
 abstract class AbstractFeatureExpectationsTest(
 
-    propertyImmediate: F,
-    propertyLazy: F,
-    f0Immediate: F,
-    f1Immediate: F,
-    f2Immediate: F,
-    f3Immediate: F,
-    f4Immediate: F,
-    f5Immediate: F,
-    f0Lazy: F,
-    f1Lazy: F,
-    f2Lazy: F,
-    f3Lazy: F,
-    f4Lazy: F,
-    f5Lazy: F,
+    private val propertyImmediate: F,
+    private val propertyLazy: F,
+    private val f0Immediate: F,
+    private val f1Immediate: F,
+    private val f2Immediate: F,
+    private val f3Immediate: F,
+    private val f4Immediate: F,
+    private val f5Immediate: F,
+    private val f0Lazy: F,
+    private val f1Lazy: F,
+    private val f2Lazy: F,
+    private val f3Lazy: F,
+    private val f4Lazy: F,
+    private val f5Lazy: F,
 
-    propertyNullableDoesNotHold: F,
-    f0NullableDoesNotHold: F,
-    f1NullableDoesNotHold: F,
-    f2NullableDoesNotHold: F,
-    f3NullableDoesNotHold: F,
-    f4NullableDoesNotHold: F,
-    f5NullableDoesNotHold: F,
+    private val propertyNullableDoesNotHold: F,
+    private val f0NullableDoesNotHold: F,
+    private val f1NullableDoesNotHold: F,
+    private val f2NullableDoesNotHold: F,
+    private val f3NullableDoesNotHold: F,
+    private val f4NullableDoesNotHold: F,
+    private val f5NullableDoesNotHold: F,
 
-    propertyNullableHolds: F,
-    f0NullableHolds: F,
-    f1NullableHolds: F,
-    f2NullableHolds: F,
-    f3NullableHolds: F,
-    f4NullableHolds: F,
-    f5NullableHolds: F,
+    private val propertyNullableHolds: F,
+    private val f0NullableHolds: F,
+    private val f1NullableHolds: F,
+    private val f2NullableHolds: F,
+    private val f3NullableHolds: F,
+    private val f4NullableHolds: F,
+    private val f5NullableHolds: F,
 
-    itsLazyWithNestedImmediate: F,
-    itsLazyWithNestedLazy: F,
+    private val itsLazyWithNestedImmediate: F,
+    private val itsLazyWithNestedLazy: F,
 
-    propertyEmptyAssertionCreator: F,
-    f0EmptyAssertionCreator: F,
-    f1EmptyAssertionCreator: F,
-    f2EmptyAssertionCreator: F,
-    f3EmptyAssertionCreator: F,
-    f4EmptyAssertionCreator: F,
-    f5EmptyAssertionCreator: F,
+    private val propertyEmptyAssertionCreator: F,
+    private val f0EmptyAssertionCreator: F,
+    private val f1EmptyAssertionCreator: F,
+    private val f2EmptyAssertionCreator: F,
+    private val f3EmptyAssertionCreator: F,
+    private val f4EmptyAssertionCreator: F,
+    private val f5EmptyAssertionCreator: F,
 
-    isAbleToEvaluateDescription: Boolean,
-    additionalContentInException: String? = null,
-    return0ImmediateFeatureInfo: String = "${TestData::return0.name}()",
-    return1ImmediateFeatureInfo: String = "${TestData::return1.name}(\"a\")",
-    return2ImmediateFeatureInfo: String = "${TestData::return2.name}(\"a\", 1)",
-    return3ImmediateFeatureInfo: String = "${TestData::return3.name}(\"a\", 1, true)",
-    return4ImmediateFeatureInfo: String = "${TestData::return4.name}(\"a\", 1, true, 1.2)",
-    return5ImmediateFeatureInfo: String = "${TestData::return5.name}(\"a\", 1, true, 1.2, 'b')",
-    return0LazyFeatureInfo: String = "${TestData::return0.name}()",
-    return1LazyFeatureInfo: String = "${TestData::return1.name}(\"a\")",
-    return2LazyFeatureInfo: String = "${TestData::return2.name}(\"a\", 1)",
-    return3LazyFeatureInfo: String = "${TestData::return3.name}(\"a\", 1, true)",
-    return4LazyFeatureInfo: String = "${TestData::return4.name}(\"a\", 1, true, 1.2)",
-    return5LazyFeatureInfo: String = "${TestData::return5.name}(\"a\", 1, true, 1.2, 'b')",
+    private val isAbleToEvaluateDescription: Boolean,
+    private val additionalContentInException: String? = null,
+    private val return0ImmediateFeatureInfo: String = "${TestData::return0.name}()",
+    private val return1ImmediateFeatureInfo: String = "${TestData::return1.name}(\"a\")",
+    private val return2ImmediateFeatureInfo: String = "${TestData::return2.name}(\"a\", 1)",
+    private val return3ImmediateFeatureInfo: String = "${TestData::return3.name}(\"a\", 1, true)",
+    private val return4ImmediateFeatureInfo: String = "${TestData::return4.name}(\"a\", 1, true, 1.2)",
+    private val return5ImmediateFeatureInfo: String = "${TestData::return5.name}(\"a\", 1, true, 1.2, 'b')",
+    private val return0LazyFeatureInfo: String = "${TestData::return0.name}()",
+    private val return1LazyFeatureInfo: String = "${TestData::return1.name}(\"a\")",
+    private val return2LazyFeatureInfo: String = "${TestData::return2.name}(\"a\", 1)",
+    private val return3LazyFeatureInfo: String = "${TestData::return3.name}(\"a\", 1, true)",
+    private val return4LazyFeatureInfo: String = "${TestData::return4.name}(\"a\", 1, true, 1.2)",
+    private val return5LazyFeatureInfo: String = "${TestData::return5.name}(\"a\", 1, true, 1.2, 'b')",
 
-    return0NullableFeatureInfo: String = "${TestData::returnNullable0.name}()",
-    return1NullableFeatureInfo: String = "${TestData::returnNullable1.name}(\"a\")",
-    return2NullableFeatureInfo: String = "${TestData::returnNullable2.name}(\"a\", 1)",
-    return3NullableFeatureInfo: String = "${TestData::returnNullable3.name}(\"a\", 1, true)",
-    return4NullableFeatureInfo: String = "${TestData::returnNullable4.name}(\"a\", 1, true, 1.2)",
-    return5NullableFeatureInfo: String = "${TestData::returnNullable5.name}(\"a\", 1, true, 1.2, 'b')",
+    private val return0NullableFeatureInfo: String = "${TestData::returnNullable0.name}()",
+    private val return1NullableFeatureInfo: String = "${TestData::returnNullable1.name}(\"a\")",
+    private val return2NullableFeatureInfo: String = "${TestData::returnNullable2.name}(\"a\", 1)",
+    private val return3NullableFeatureInfo: String = "${TestData::returnNullable3.name}(\"a\", 1, true)",
+    private val return4NullableFeatureInfo: String = "${TestData::returnNullable4.name}(\"a\", 1, true, 1.2)",
+    private val return5NullableFeatureInfo: String = "${TestData::returnNullable5.name}(\"a\", 1, true, 1.2, 'b')",
 
-    lazyWithNestedImmediateFeatureInfo: String = "length",
-    lazyWithNestedLazyFeatureInfo: String = "length",
-
-    describePrefix: String = "[Atrium] "
-) : Spek({
-
-    fun prefixedDescribe(description: String, body: Suite.() -> Unit) =
-        prefixedDescribeTemplate(describePrefix, description, body)
-
+    private val lazyWithNestedImmediateFeatureInfo: String = "length",
+    private val lazyWithNestedLazyFeatureInfo: String = "length"
+) : ExpectationFunctionBaseTest() {
 
     //@formatter:off
-    val functions = arrayOf(
+    private val functions = arrayOf(
         Triple("property immediate", propertyImmediate, TestData::nonNullValue.name),
         Triple("property lazy", propertyLazy, TestData::nonNullValue.name),
         Triple("fun without arguments and immediate", f0Immediate, return0ImmediateFeatureInfo),
         Triple("fun with 1 argument and immediate", f1Immediate, return1ImmediateFeatureInfo),
-        Triple("fun with 2 arguments and immediate", f2Immediate,return2ImmediateFeatureInfo),
-        Triple("fun with 3 arguments and immediate", f3Immediate,return3ImmediateFeatureInfo),
-        Triple("fun with 4 arguments and immediate", f4Immediate,return4ImmediateFeatureInfo),
-        Triple("fun with 5 arguments and immediate", f5Immediate,return5ImmediateFeatureInfo),
-        Triple("fun without arguments and lazy", f0Lazy,return0LazyFeatureInfo),
+        Triple("fun with 2 arguments and immediate", f2Immediate, return2ImmediateFeatureInfo),
+        Triple("fun with 3 arguments and immediate", f3Immediate, return3ImmediateFeatureInfo),
+        Triple("fun with 4 arguments and immediate", f4Immediate, return4ImmediateFeatureInfo),
+        Triple("fun with 5 arguments and immediate", f5Immediate, return5ImmediateFeatureInfo),
+        Triple("fun without arguments and lazy", f0Lazy, return0LazyFeatureInfo),
         Triple("fun with 1 argument and lazy", f1Lazy, return1LazyFeatureInfo),
         Triple("fun with 2 arguments and lazy", f2Lazy, return2LazyFeatureInfo),
         Triple("fun with 3 arguments and lazy", f3Lazy, return3LazyFeatureInfo),
         Triple("fun with 4 arguments and lazy", f4Lazy, return4LazyFeatureInfo),
         Triple("fun with 5 arguments and lazy", f5Lazy, return5LazyFeatureInfo)
     )
-    val nullableFailingFunctions = arrayOf(
+    private val nullableFailingFunctions = arrayOf(
         Triple("property toBe(null)", propertyNullableDoesNotHold, TestData::nullableValue.name),
-        Triple("fun without argument and toBe(null)", f0NullableDoesNotHold,return0NullableFeatureInfo),
+        Triple("fun without argument and toBe(null)", f0NullableDoesNotHold, return0NullableFeatureInfo),
         Triple("fun with 1 argument and toBe(null)", f1NullableDoesNotHold, return1NullableFeatureInfo),
-        Triple("fun with 2 arguments and toBe(null)", f2NullableDoesNotHold,return2NullableFeatureInfo ),
-        Triple("fun with 3 arguments and toBe(null)", f3NullableDoesNotHold,return3NullableFeatureInfo ),
-        Triple("fun with 4 arguments and toBe(null)", f4NullableDoesNotHold,return4NullableFeatureInfo ),
-        Triple("fun with 5 arguments and toBe(null)", f5NullableDoesNotHold,return5NullableFeatureInfo)
+        Triple("fun with 2 arguments and toBe(null)", f2NullableDoesNotHold, return2NullableFeatureInfo),
+        Triple("fun with 3 arguments and toBe(null)", f3NullableDoesNotHold, return3NullableFeatureInfo),
+        Triple("fun with 4 arguments and toBe(null)", f4NullableDoesNotHold, return4NullableFeatureInfo),
+        Triple("fun with 5 arguments and toBe(null)", f5NullableDoesNotHold, return5NullableFeatureInfo)
     )
-    val nullableHoldsFunctions = arrayOf(
+    private val nullableHoldsFunctions = arrayOf(
         "property notToBeNull" to propertyNullableHolds,
         "fun with 1 argument and notToBeNull" to f1NullableHolds,
         "fun without argument and notToBeNull" to f0NullableHolds,
@@ -137,21 +134,111 @@ abstract class AbstractFeatureExpectationsTest(
         "fun with 4 arguments and notToBeNull" to f4NullableHolds,
         "fun with 5 arguments and notToBeNull" to f5NullableHolds
     )
-
-    include(object: SubjectLessSpec<TestData>(describePrefix,
-        *(functions.map { (description, lambda, _) -> description to expectLambda(lambda) }).toTypedArray(),
-        *(nullableFailingFunctions.map { (description, lambda, _) -> description to expectLambda(lambda) }).toTypedArray(),
-        *(nullableHoldsFunctions.map { (description, lambda) -> description to expectLambda(lambda) }).toTypedArray()
-    ) {})
-
     //@formatter:on
 
-    fun <T> Suite.checkGenericNarrowingAssertionWithExceptionMessage(
+    @TestFactory
+    fun subjectLessTest() = subjectLessTestFactory(
+        "property immediate" to expectLambda(propertyImmediate),
+        *functions.drop(1).map { (description, lambda, _) -> description to expectLambda(lambda) }.toTypedArray(),
+        *nullableFailingFunctions.map { (description, lambda, _) -> description to expectLambda(lambda) }.toTypedArray(),
+        *nullableHoldsFunctions.map { (description, lambda) -> description to expectLambda(lambda) }.toTypedArray()
+    )
+
+    @TestFactory
+    fun differentFeatureAssertionFunctions() = testFactory {
+        checkGenericNarrowingAssertionWithExceptionMessage(
+            "it throws an AssertionError if the assertion does not hold",
+            { andWithCheck ->
+
+                expect(TestData("what ever", 1)).andWithCheck()
+            },
+            *functions, *nullableFailingFunctions
+        )
+
+        checkSubjectNotDefinedExceptionMessage(
+            "it throws an AssertionError if the subject is not defined but shows everything in reporting",
+            { andWithCheck ->
+
+                expect(listOf(TestData("what ever", 1))).get(100) {
+                    andWithCheck()
+                }
+
+            },
+            *functions, *nullableFailingFunctions
+        )
+
+        val holdingFunctions = functions.map { it.first to it.second } + nullableHoldsFunctions
+        describe("it does not throw an exception if the assertion holds") {
+            holdingFunctions.forEach { (checkMethod, assertion) ->
+                it("in case of $checkMethod evaluation") {
+                    expect(TestData("hello robert", 1)).assertion()
+                }
+            }
+        }
+    }
+
+    @TestFactory
+    fun assertionContainerWhichChecksImmediately() = testFactory {
+        describe("... immediate feature property") {
+            it("it does not throw an exception if the assertion holds") {
+                expect(TestData("hello robert", 1)).itsLazyWithNestedImmediate()
+            }
+            it("throws AssertionError if sub-assertion fails") {
+                expect {
+                    expect(TestData("hello robert and some additional text", 1)).itsLazyWithNestedImmediate()
+                }.toThrow<AssertionError> {
+                    messageToContain("$lazyWithNestedImmediateFeatureInfo: 37", "$toEqualDescr: 12")
+                }
+            }
+        }
+        describe("... lazy feature property") {
+            it("it does not throw an exception if the assertion holds") {
+                expect(TestData("hello robert", 1)).itsLazyWithNestedLazy()
+            }
+            it("throws AssertionError if sub-assertion fails") {
+                expect {
+                    expect(TestData("hello robert and some additional text", 1)).itsLazyWithNestedLazy()
+                }.toThrow<AssertionError> {
+                    messageToContain("$lazyWithNestedLazyFeatureInfo: 37", "$toEqualDescr: 12")
+                }
+            }
+        }
+    }
+
+    @TestFactory
+    fun emptyAssertionCreatorLambdaThrowsIllegalArgumentException() = testFactory {
+        mapOf(
+            "property" to propertyEmptyAssertionCreator,
+            "fun without argument" to f0EmptyAssertionCreator,
+            "fun with 1 argument" to f1EmptyAssertionCreator,
+            "fun with 2 arguments" to f2EmptyAssertionCreator,
+            "fun with 3 arguments" to f3EmptyAssertionCreator,
+            "fun with 4 arguments" to f4EmptyAssertionCreator,
+            "fun with 5 arguments" to f5EmptyAssertionCreator
+        ).forEach { (description, lambda) ->
+
+            describe(description) {
+                it("throws an IllegalStateException") {
+                    expect {
+                        expect(TestData("hello robert", 1)).lambda()
+                    }.toThrow<AssertionError> {
+                        messageToContain(
+                            ErrorMessages.AT_LEAST_ONE_EXPECTATION_DEFINED.getDefault() + ": false",
+                            ErrorMessages.FORGOT_DO_DEFINE_EXPECTATION.getDefault(),
+                            ErrorMessages.HINT_AT_LEAST_ONE_EXPECTATION_DEFINED.getDefault()
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun <T> TestFactoryBuilder<ExpectTestExecutableForTests>.checkGenericNarrowingAssertionWithExceptionMessage(
         description: String,
         act: (T.() -> Unit) -> Unit,
         vararg methods: Triple<String, (T.() -> Unit), String>
     ) {
-        context(description) {
+        describe(description) {
             methods.forEach { (checkMethod, assertion, stringInExceptionMessage) ->
                 it("in case of $checkMethod evaluation") {
                     expect {
@@ -167,12 +254,12 @@ abstract class AbstractFeatureExpectationsTest(
         }
     }
 
-    fun <T> Suite.checkSubjectNotDefinedExceptionMessage(
+    private fun <T> TestFactoryBuilder<ExpectTestExecutableForTests>.checkSubjectNotDefinedExceptionMessage(
         description: String,
         act: (T.() -> Unit) -> Unit,
         vararg methods: Triple<String, (T.() -> Unit), String>
     ) {
-        context(description) {
+        describe(description) {
             methods.forEach { (checkMethod, assertion, stringInExceptionMessage) ->
                 it("in case of $checkMethod evaluation") {
                     expect {
@@ -188,89 +275,4 @@ abstract class AbstractFeatureExpectationsTest(
             }
         }
     }
-
-    prefixedDescribe("different feature assertion functions") {
-
-        checkGenericNarrowingAssertionWithExceptionMessage(
-            "it throws an AssertionError if the assertion does not hold",
-            { andWithCheck ->
-
-                expect(TestData("what ever", 1)).andWithCheck()
-            },
-            *functions, *nullableFailingFunctions
-        )
-
-
-        checkSubjectNotDefinedExceptionMessage(
-            "it throws an AssertionError if the subject is not defined but shows everything in reporting",
-            { andWithCheck ->
-
-                expect(listOf(TestData("what ever", 1))).get(100) {
-                    andWithCheck()
-                }
-
-            },
-            *functions, *nullableFailingFunctions
-        )
-
-        checkGenericNarrowingAssertion("it does not throw an exception if the assertion holds", { andWithCheck ->
-
-            expect(TestData("hello robert", 1)).andWithCheck()
-
-        }, *functions.map { it.first to it.second }.toTypedArray(), *nullableHoldsFunctions)
-    }
-
-    prefixedDescribe("assertion container which checks immediately; use lazy property which has nested...") {
-        context("... immediate feature property") {
-            it("it does not throw an exception if the assertion holds") {
-                expect(TestData("hello robert", 1)).itsLazyWithNestedImmediate()
-            }
-            it("throws AssertionError if sub-assertion fails") {
-                expect {
-                    expect(TestData("hello robert and some additional text", 1)).itsLazyWithNestedImmediate()
-                }.toThrow<AssertionError> {
-                    messageToContain("$lazyWithNestedImmediateFeatureInfo: 37", "$toEqualDescr: 12")
-                }
-            }
-        }
-        context("... lazy feature property") {
-            it("it does not throw an exception if the assertion holds") {
-                expect(TestData("hello robert", 1)).itsLazyWithNestedLazy()
-            }
-            it("throws AssertionError if sub-assertion fails") {
-                expect {
-                    expect(TestData("hello robert and some additional text", 1)).itsLazyWithNestedLazy()
-                }.toThrow<AssertionError> {
-                    messageToContain("$lazyWithNestedLazyFeatureInfo: 37", "$toEqualDescr: 12")
-                }
-            }
-        }
-    }
-
-    prefixedDescribe("empty assertion creator lambda throws IllegalArgumentException") {
-        mapOf(
-            "property" to propertyEmptyAssertionCreator,
-            "fun without argument" to f0EmptyAssertionCreator,
-            "fun with 1 argument" to f1EmptyAssertionCreator,
-            "fun with 2 arguments" to f2EmptyAssertionCreator,
-            "fun with 3 arguments" to f3EmptyAssertionCreator,
-            "fun with 4 arguments" to f4EmptyAssertionCreator,
-            "fun with 5 arguments" to f5EmptyAssertionCreator
-        ).forEach { (description, lambda) ->
-
-            context(description) {
-                it("throws an IllegalStateException") {
-                    expect {
-                        expect(TestData("hello robert", 1)).lambda()
-                    }.toThrow<AssertionError> {
-                        messageToContain(
-                            ErrorMessages.AT_LEAST_ONE_EXPECTATION_DEFINED.getDefault() + ": false",
-                            ErrorMessages.FORGOT_DO_DEFINE_EXPECTATION.getDefault(),
-                            ErrorMessages.HINT_AT_LEAST_ONE_EXPECTATION_DEFINED.getDefault()
-                        )
-                    }
-                }
-            }
-        }
-    }
-})
+}
