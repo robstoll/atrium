@@ -26,7 +26,7 @@ data class TestData(val nonNullValue: String, val nullableValue: Int?) {
 }
 typealias F = Expect<TestData>.() -> Unit
 
-abstract class FeatureExpectationsSpec(
+abstract class AbstractFeatureExpectationsTest(
 
     propertyImmediate: F,
     propertyLazy: F,

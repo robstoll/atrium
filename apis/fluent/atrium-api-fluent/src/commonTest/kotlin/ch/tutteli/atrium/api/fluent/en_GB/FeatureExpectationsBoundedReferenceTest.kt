@@ -6,7 +6,7 @@ import ch.tutteli.atrium.specs.notImplemented
 
 internal typealias F = Expect<TestData>.() -> Unit
 
-class FeatureExpectationsBoundedReferenceSpec : ch.tutteli.atrium.specs.integration.FeatureExpectationsSpec(
+class FeatureExpectationsBoundedReferenceTest : ch.tutteli.atrium.specs.integration.AbstractFeatureExpectationsTest(
     propertyImmediate,
     propertyLazy,
     f0Immediate,

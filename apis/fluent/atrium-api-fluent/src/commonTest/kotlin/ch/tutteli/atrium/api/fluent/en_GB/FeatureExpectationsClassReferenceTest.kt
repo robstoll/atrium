@@ -4,7 +4,7 @@ import ch.tutteli.atrium.creating.Expect
 import ch.tutteli.atrium.specs.integration.TestData
 import ch.tutteli.atrium.specs.notImplemented
 
-class FeatureExpectationsClassReferenceSpec : ch.tutteli.atrium.specs.integration.FeatureExpectationsSpec(
+class FeatureExpectationsClassReferenceTest : ch.tutteli.atrium.specs.integration.AbstractFeatureExpectationsTest(
     propertyImmediate,
     propertyLazy,
     return0ValueImmediate,

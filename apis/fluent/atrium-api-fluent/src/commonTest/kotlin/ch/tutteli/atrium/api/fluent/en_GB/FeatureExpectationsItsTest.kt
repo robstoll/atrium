@@ -1,7 +1,7 @@
 package ch.tutteli.atrium.api.fluent.en_GB
 
 
-class FeatureExpectationsItsSpec : ch.tutteli.atrium.specs.integration.FeatureExpectationsSpec(
+class FeatureExpectationsItsTest : ch.tutteli.atrium.specs.integration.AbstractFeatureExpectationsTest(
     propertyImmediate,
     propertyLazy,
     f0Immediate,
