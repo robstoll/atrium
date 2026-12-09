@@ -2,6 +2,8 @@ package ch.tutteli.atrium.specs.integration
 
 import ch.tutteli.atrium.api.fluent.en_GB.*
 import ch.tutteli.atrium.api.verbs.internal.expect
+import ch.tutteli.atrium.api.verbs.internal.testFactory
+import ch.tutteli.atrium.api.verbs.internal.testfactories.ExpectTestExecutableForTests
 import ch.tutteli.atrium.assertions.DescriptiveAssertion
 import ch.tutteli.atrium.core.polyfills.format
 import ch.tutteli.atrium.core.polyfills.fullName
@@ -10,191 +12,190 @@ import ch.tutteli.atrium.logic.utils.expectLambda
 import ch.tutteli.atrium.reporting.Text
 import ch.tutteli.atrium.specs.*
 import ch.tutteli.atrium.specs.integration.MapLikeToContainSpecBase.Companion.separator
+import ch.tutteli.atrium.specs.integration.utils.ExpectationCreatorTestData
 import ch.tutteli.atrium.specs.integration.utils.ExpectationCreatorTriple
+import ch.tutteli.atrium.specs.integration.utils.SubjectLessTestData
+import ch.tutteli.atrium.testfactories.TestFactory
+import ch.tutteli.atrium.testfactories.TestFactoryBuilder
 import ch.tutteli.atrium.translations.DescriptionAnyExpectation.*
 import ch.tutteli.atrium.translations.DescriptionComparableExpectation.TO_BE_GREATER_THAN
 import ch.tutteli.atrium.translations.DescriptionComparableExpectation.TO_BE_LESS_THAN
-import org.spekframework.spek2.Spek
-import org.spekframework.spek2.style.specification.Suite
 import kotlin.reflect.KClass
 
-abstract class AnyExpectationsSpec(
-    toEqualInt: Fun1<Int, Int>,
-    toEqualDataClass: Fun1<DataClass, DataClass>,
-    toEqualNullableInt: Fun1<Int?, Int?>,
-    toEqualNullableDataClass: Fun1<DataClass?, DataClass?>,
-    notToEqualInt: Fun1<Int, Int>,
-    notToEqualDataClass: Fun1<DataClass, DataClass>,
-    notToEqualNullableInt: Fun1<Int?, Int?>,
-    notToEqualNullableDataClass: Fun1<DataClass?, DataClass?>,
-    toBeTheInstanceInt: Fun1<Int, Int>,
-    toBeTheInstanceDataClass: Fun1<DataClass, DataClass>,
-    toBeTheInstanceNullableInt: Fun1<Int?, Int?>,
-    toBeTheInstanceNullableDataClass: Fun1<DataClass?, DataClass?>,
-    notToBeTheInstanceInt: Fun1<Int, Int>,
-    notToBeTheInstanceDataClass: Fun1<DataClass, DataClass>,
-    notToBeTheInstanceNullableInt: Fun1<Int?, Int?>,
-    notToBeTheInstanceNullableDataClass: Fun1<DataClass?, DataClass?>,
-    notToEqualOneOfInt: Fun2<Int, Int, Array<out Int>>,
-    notToEqualOneOfDataClass: Fun2<DataClass, DataClass, Array<out DataClass>>,
-    notToEqualOneOfNullableInt: Fun2<Int?, Int?, Array<out Int?>>,
-    notToEqualOneOfNullableDataClass: Fun2<DataClass?, DataClass?, Array<out DataClass?>>,
-    notToEqualOneInInt: Fun1<Int, Iterable<Int>>,
-    notToEqualOneInDataClass: Fun1<DataClass, Iterable<DataClass>>,
-    notToBeNullableInt: Fun1<Int?, Iterable<Int?>>,
-    notToEqualOneInNullableDataClass: Fun1<DataClass?, Iterable<DataClass?>>,
-    because: Fun2<String, String, Expect<String>.() -> Unit>,
-    becauseInt: Fun2<Int, String, Expect<Int>.() -> Unit>,
+@Suppress("FunctionName")
+abstract class AbstractAnyExpectationsTest(
+    private val toEqualIntSpec: Fun1<Int, Int>,
+    private val toEqualDataClassSpec: Fun1<DataClass, DataClass>,
+    private val toEqualNullableIntSpec: Fun1<Int?, Int?>,
+    private val toEqualNullableDataClassSpec: Fun1<DataClass?, DataClass?>,
+    private val notToEqualIntSpec: Fun1<Int, Int>,
+    private val notToEqualDataClassSpec: Fun1<DataClass, DataClass>,
+    private val notToEqualNullableIntSpec: Fun1<Int?, Int?>,
+    private val notToEqualNullableDataClassSpec: Fun1<DataClass?, DataClass?>,
+    private val toBeTheInstanceIntSpec: Fun1<Int, Int>,
+    private val toBeTheInstanceDataClassSpec: Fun1<DataClass, DataClass>,
+    private val toBeTheInstanceNullableIntSpec: Fun1<Int?, Int?>,
+    private val toBeTheInstanceNullableDataClassSpec: Fun1<DataClass?, DataClass?>,
+    private val notToBeTheInstanceIntSpec: Fun1<Int, Int>,
+    private val notToBeTheInstanceDataClassSpec: Fun1<DataClass, DataClass>,
+    private val notToBeTheInstanceNullableIntSpec: Fun1<Int?, Int?>,
+    private val notToBeTheInstanceNullableDataClassSpec: Fun1<DataClass?, DataClass?>,
+    private val notToEqualOneOfIntSpec: Fun2<Int, Int, Array<out Int>>,
+    private val notToEqualOneOfDataClassSpec: Fun2<DataClass, DataClass, Array<out DataClass>>,
+    private val notToEqualOneOfNullableIntSpec: Fun2<Int?, Int?, Array<out Int?>>,
+    private val notToEqualOneOfNullableDataClassSpec: Fun2<DataClass?, DataClass?, Array<out DataClass?>>,
+    private val notToEqualOneInIntSpec: Fun1<Int, Iterable<Int>>,
+    private val notToEqualOneInDataClassSpec: Fun1<DataClass, Iterable<DataClass>>,
+    private val notToBeNullableIntSpec: Fun1<Int?, Iterable<Int?>>,
+    private val notToEqualOneInNullableDataClassSpec: Fun1<DataClass?, Iterable<DataClass?>>,
+    private val becauseSpec: Fun2<String, String, Expect<String>.() -> Unit>,
+    private val becauseIntSpec: Fun2<Int, String, Expect<Int>.() -> Unit>,
 
-    toBeNull: Fun0<Int?>,
-    toBeNullIfNullGivenElse: Fun1<Int?, (Expect<Int>.() -> Unit)?>,
+    private val toBeNullSpec: Fun0<Int?>,
+    private val toBeNullIfNullGivenElseSpec: Fun1<Int?, (Expect<Int>.() -> Unit)?>,
 
-    toBeAnInstanceOfIntFeature: Feature0<out Any?, Int>,
-    toBeAnInstanceOfInt: Feature1<out Any?, Expect<Int>.() -> Unit, Int>,
+    private val toBeAnInstanceOfIntFeatureSpec: Feature0<out Any?, Int>,
+    private val toBeAnInstanceOfIntSpec: Feature1<out Any?, Expect<Int>.() -> Unit, Int>,
 
-    toBeAnInstanceOfSuperTypeFeature: Feature0<out Any?, SuperType>,
-    toBeAnInstanceOfSuperType: Feature1<out Any?, Expect<SuperType>.() -> Unit, SuperType>,
-    toBeAnInstanceOfSubTypeFeature: Feature0<out Any?, SubType>,
-    toBeAnInstanceOfSubType: Feature1<out Any?, Expect<SubType>.() -> Unit, SubType>,
-    notToBeInstanceOfSuperType: Feature0<Any, out Any?>,
-    notToBeInstanceOfKClass: Feature1<Any, KClass<*>, Any>,
-    notToBeInstanceOfKClasses: Feature2<Any, KClass<*>, Array<out KClass<*>>, Any>,
+    private val toBeAnInstanceOfSuperTypeFeatureSpec: Feature0<out Any?, SuperType>,
+    private val toBeAnInstanceOfSuperTypeSpec: Feature1<out Any?, Expect<SuperType>.() -> Unit, SuperType>,
+    private val toBeAnInstanceOfSubTypeFeatureSpec: Feature0<out Any?, SubType>,
+    private val toBeAnInstanceOfSubTypeSpec: Feature1<out Any?, Expect<SubType>.() -> Unit, SubType>,
+    private val notToBeInstanceOfSuperTypeSpec: Feature0<Any, out Any?>,
+    private val notToBeInstanceOfKClassSpec: Feature1<Any, KClass<*>, Any>,
+    private val notToBeInstanceOfKClassesSpec: Feature2<Any, KClass<*>, Array<out KClass<*>>, Any>,
 
-    notToEqualNullFeature: Feature0<Int?, Int>,
-    notToEqualNull: Feature1<Int?, Expect<Int>.() -> Unit, Int>,
+    private val notToEqualNullFeatureSpec: Feature0<Int?, Int>,
+    private val notToEqualNullSpec: Feature1<Int?, Expect<Int>.() -> Unit, Int>,
 
-    andPair: Fun0<Int>,
-    andLazyPair: Fun1<Int, Expect<Int>.() -> Unit>,
+    private val andPairSpec: Fun0<Int>,
+    private val andLazyPairSpec: Fun1<Int, Expect<Int>.() -> Unit>
+) : ExpectationFunctionBaseTest() {
 
-    describePrefix: String = "[Atrium] "
-) : Spek({
+    @TestFactory
+    fun subjectLessTest() = subjectLessTestFactory(
+        SubjectLessTestData(
+            toEqualIntSpec.forSubjectLessTest(1),
+            notToEqualIntSpec.forSubjectLessTest(1),
+            toBeTheInstanceIntSpec.forSubjectLessTest(1),
+            notToBeTheInstanceIntSpec.forSubjectLessTest(1),
+            notToEqualOneOfIntSpec.forSubjectLessTest(1, emptyArray()),
+            notToEqualOneInIntSpec.forSubjectLessTest(listOf(1)),
+            andPairSpec.forSubjectLessTest(),
+            andLazyPairSpec.forSubjectLessTest { toEqual(1) }
+        ),
+        SubjectLessTestData(
+            toEqualNullableIntSpec.forSubjectLessTest(1),
+            notToEqualNullableIntSpec.forSubjectLessTest(1),
+            toBeTheInstanceNullableIntSpec.forSubjectLessTest(1),
+            notToBeTheInstanceNullableIntSpec.forSubjectLessTest(1),
+            notToEqualOneOfNullableIntSpec.forSubjectLessTest(1, emptyArray()),
+            notToBeNullableIntSpec.forSubjectLessTest(listOf(1)),
+            toBeNullSpec.forSubjectLessTest(),
+            toBeAnInstanceOfIntFeatureSpec.forSubjectLessTest(),
+            toBeAnInstanceOfIntSpec.forSubjectLessTest { toEqual(1) },
+            notToEqualNullFeatureSpec.forSubjectLessTest(),
+            notToEqualNullSpec.forSubjectLessTest { toEqual(1) },
+            groupPrefix = "[nullable]"
+        ),
+        SubjectLessTestData(
+            notToBeInstanceOfSuperTypeSpec.let {
+                it.name to expectLambda<Any> { it.lambda.invoke(this) }
+            },
+            notToBeInstanceOfKClassSpec.let {
+                it.name to expectLambda<Any> { it.lambda.invoke(this, Int::class) }
+            },
+            notToBeInstanceOfKClassesSpec.let {
+                it.name to expectLambda<Any> { it.lambda.invoke(this, Int::class, arrayOf(Long::class, String::class)) }
+            },
+            groupPrefix = "[Any]"
+        )
+    )
 
-    include(object : SubjectLessSpec<Int>(
-        describePrefix,
-        toEqualInt.forSubjectLessTest(1),
-        notToEqualInt.forSubjectLessTest(1),
-        toBeTheInstanceInt.forSubjectLessTest(1),
-        notToBeTheInstanceInt.forSubjectLessTest(1),
-        notToEqualOneOfInt.forSubjectLessTest(1, emptyArray()),
-        notToEqualOneInInt.forSubjectLessTest(listOf(1)),
-        andPair.forSubjectLessTest(),
-        andLazyPair.forSubjectLessTest { toEqual(1) }
-    ) {})
-
-    include(object : SubjectLessSpec<Int?>(
-        "$describePrefix[nullable] ",
-        toEqualNullableInt.forSubjectLessTest(1),
-        notToEqualNullableInt.forSubjectLessTest(1),
-        toBeTheInstanceNullableInt.forSubjectLessTest(1),
-        notToBeTheInstanceNullableInt.forSubjectLessTest(1),
-        notToEqualOneOfNullableInt.forSubjectLessTest(1, emptyArray()),
-        notToBeNullableInt.forSubjectLessTest(listOf(1)),
-        toBeNull.forSubjectLessTest(),
-        toBeAnInstanceOfIntFeature.forSubjectLessTest(),
-        toBeAnInstanceOfInt.forSubjectLessTest { toEqual(1) },
-        notToEqualNullFeature.forSubjectLessTest(),
-        notToEqualNull.forSubjectLessTest { toEqual(1) }
-    ) {})
-    include(object : SubjectLessSpec<Any>(
-        "$describePrefix[Any] ",
-        notToBeInstanceOfSuperType.let {
-            it.name to expectLambda { it.lambda.invoke(this) }
-        },
-        notToBeInstanceOfKClass.let {
-            it.name to expectLambda { it.lambda.invoke(this, Int::class) }
-        },
-        notToBeInstanceOfKClasses.let {
-            it.name to expectLambda { it.lambda.invoke(this, Int::class, arrayOf(Long::class, String::class)) }
-        },
-    ) {})
-
-    include(object : AssertionCreatorSpec<Int>(
-        describePrefix, 1,
-        andLazyPair.forExpectationCreatorTest("$toEqualDescr: 1") { toEqual(1) }
-    ) {})
-    include(object : AssertionCreatorSpec<Int?>(
-        "$describePrefix[nullable Element] ", 1,
-        toBeNullIfNullGivenElse.forExpectationCreatorTest("$toEqualDescr: 1") { toEqual(1) },
-        ExpectationCreatorTriple(
-            toBeAnInstanceOfInt.name,
-            "$toEqualDescr: 1",
-            { apply { toBeAnInstanceOfInt.invoke(this) { toEqual(1) } } },
-            { apply { toBeAnInstanceOfInt.invoke(this) {} } }),
-        ExpectationCreatorTriple(
-            notToEqualNull.name,
-            "$toEqualDescr: 1",
-            { apply { notToEqualNull.invoke(this) { toEqual(1) } } },
-            { apply { notToEqualNull.invoke(this) {} } })
-
-    ) {})
-
-    fun prefixedDescribe(description: String, body: Suite.() -> Unit) =
-        prefixedDescribeTemplate(describePrefix, description, body)
-
-    fun describeFun(vararg pairs: SpecPair<*>, body: Suite.() -> Unit) =
-        describeFunTemplate(describePrefix, pairs.map { it.name }.toTypedArray(), body = body)
+    @TestFactory
+    fun expectationCreatorTest() = expectationCreatorTestFactory(
+        ExpectationCreatorTestData(
+            1,
+            andLazyPairSpec.forExpectationCreatorTest("$toEqualDescr: 1") { toEqual(1) }
+        ),
+        ExpectationCreatorTestData(
+            1 as Int?,
+            toBeNullIfNullGivenElseSpec.forExpectationCreatorTest("$toEqualDescr: 1") { toEqual(1) },
+            ExpectationCreatorTriple(
+                toBeAnInstanceOfIntSpec.name,
+                "$toEqualDescr: 1",
+                { apply { toBeAnInstanceOfIntSpec.invoke(this) { toEqual(1) } } },
+                { apply { toBeAnInstanceOfIntSpec.invoke(this) {} } }),
+            ExpectationCreatorTriple(
+                notToEqualNullSpec.name,
+                "$toEqualDescr: 1",
+                { apply { notToEqualNullSpec.invoke(this) { toEqual(1) } } },
+                { apply { notToEqualNullSpec.invoke(this) {} } }),
+            groupPrefix = "[nullable Element]"
+        )
+    )
 
     val toBeGreaterThanDescr = TO_BE_GREATER_THAN.getDefault()
     val toBeLessThanDescr = TO_BE_LESS_THAN.getDefault()
 
     val indentRootBulletPoint = " ".repeat(rootBulletPoint.length)
 
-    fun <T : Int?> Suite.checkInt(
+    private fun <T : Int?> TestFactoryBuilder<ExpectTestExecutableForTests>.checkInt(
         description: String,
         expectSubject: Expect<T>,
-        toEqual: Fun1<T, Int>,
-        notToEqual: Fun1<T, Int>,
-        toBeTheInstance: Fun1<T, Int>,
-        notToBeTheInstance: Fun1<T, Int>,
-        notToEqualOneOf: Fun2<T, Int, Array<Int>>,
-        notToEqualOneIn: Fun1<T, Iterable<Int>>
+        toEqualSpec: Fun1<T, Int>,
+        notToEqualSpec: Fun1<T, Int>,
+        toBeTheInstanceSpec: Fun1<T, Int>,
+        notToBeTheInstanceSpec: Fun1<T, Int>,
+        notToEqualOneOfSpec: Fun2<T, Int, Array<Int>>,
+        notToEqualOneInSpec: Fun1<T, Iterable<Int>>
     ) {
-        context(description) {
-            val toEqualFun = toEqual.lambda
-            val notToEqualFun = notToEqual.lambda
-            val toBeTheInstanceFun = toBeTheInstance.lambda
-            val notToBeTheInstanceFun = notToBeTheInstance.lambda
-            val notToEqualOneOfFun = notToEqualOneOf.lambda
-            val notToEqualOneInFun = notToEqualOneIn.lambda
+        describe(description) {
+            val toEqualFun = toEqualSpec.lambda
+            val notToEqualFun = notToEqualSpec.lambda
+            val toBeTheInstanceFun = toBeTheInstanceSpec.lambda
+            val notToBeTheInstanceFun = notToBeTheInstanceSpec.lambda
+            val notToEqualOneOfFun = notToEqualOneOfSpec.lambda
+            val notToEqualOneInFun = notToEqualOneInSpec.lambda
 
-            context("one equals the other") {
-                it("${toEqual.name} does not throw") {
+            describe("one equals the other") {
+                it("${toEqualSpec.name} does not throw") {
                     expectSubject.toEqualFun(1)
                 }
-                it("${toBeTheInstance.name} does not throw") {
+                it("${toBeTheInstanceSpec.name} does not throw") {
                     expectSubject.toBeTheInstanceFun(1)
                 }
-                it("${notToEqual.name} throws AssertionError") {
+                it("${notToEqualSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.notToEqualFun(1)
                     }.toThrow<AssertionError> { messageToContain(NOT_TO_EQUAL.getDefault()) }
                 }
-                it("${notToBeTheInstance.name} throws AssertionError") {
+                it("${notToBeTheInstanceSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.notToBeTheInstanceFun(1)
                     }.toThrow<AssertionError> { messageToContain(NOT_TO_BE_THE_INSTANCE.getDefault()) }
                 }
             }
-            context("one does not equal the other") {
-                it("${toEqual.name} throws AssertionError") {
+            describe("one does not equal the other") {
+                it("${toEqualSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.toEqualFun(2)
                     }.toThrow<AssertionError> { messageToContain(TO_EQUAL.getDefault()) }
                 }
-                it("${notToEqual.name} does not throw") {
+                it("${notToEqualSpec.name} does not throw") {
                     expectSubject.notToEqualFun(2)
                 }
-                it("${toBeTheInstance.name} throws AssertionError") {
+                it("${toBeTheInstanceSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.toBeTheInstanceFun(2)
                     }.toThrow<AssertionError> { messageToContain(TO_BE_THE_INSTANCE.getDefault()) }
                 }
-                it("${notToBeTheInstance.name} does not throw") {
+                it("${notToBeTheInstanceSpec.name} does not throw") {
                     expectSubject.notToBeTheInstanceFun(2)
                 }
             }
-            context("one equals only one of the others") {
-                it("${notToEqualOneOf.name} throws AssertionError") {
+            describe("one equals only one of the others") {
+                it("${notToEqualOneOfSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.notToEqualOneOfFun(1, arrayOf(2))
                     }.toThrow<AssertionError> {
@@ -207,7 +208,7 @@ abstract class AnyExpectationsSpec(
                         }
                     }
                 }
-                it("${notToEqualOneIn.name} throws AssertionError") {
+                it("${notToEqualOneInSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.notToEqualOneInFun(listOf(1, 2))
                     }.toThrow<AssertionError> {
@@ -218,295 +219,294 @@ abstract class AnyExpectationsSpec(
                     }
                 }
             }
-            context("one does not equal to any of the others") {
-                it("${notToEqualOneOf.name} does not throw") {
+            describe("one does not equal to any of the others") {
+                it("${notToEqualOneOfSpec.name} does not throw") {
                     expectSubject.notToEqualOneOfFun(2, arrayOf(3))
                 }
-                it("${notToEqualOneIn.name} does not throw") {
+                it("${notToEqualOneInSpec.name} does not throw") {
                     expectSubject.notToEqualOneInFun(listOf(2, 3))
                 }
             }
         }
     }
 
-    fun <T : DataClass?> Suite.checkDataClass(
+    private fun <T : DataClass?> TestFactoryBuilder<ExpectTestExecutableForTests>.checkDataClass(
         description: String,
         expectSubject: Expect<T>,
-        toEqual: Fun1<T, DataClass>,
-        notToEqual: Fun1<T, DataClass>,
-        toBeTheInstance: Fun1<T, DataClass>,
-        notToBeTheInstance: Fun1<T, DataClass>,
-        notToEqualOneOf: Fun2<T, DataClass, Array<DataClass>>,
-        notToEqualOneIn: Fun1<T, Iterable<DataClass>>,
+        toEqualSpec: Fun1<T, DataClass>,
+        notToEqualSpec: Fun1<T, DataClass>,
+        toBeTheInstanceSpec: Fun1<T, DataClass>,
+        notToBeTheInstanceSpec: Fun1<T, DataClass>,
+        notToEqualOneOfSpec: Fun2<T, DataClass, Array<DataClass>>,
+        notToEqualOneInSpec: Fun1<T, Iterable<DataClass>>,
         test: DataClass
     ) {
-        val toEqualFun = toEqual.lambda
-        val notToEqualFun = notToEqual.lambda
-        val toBeTheInstanceFun = toBeTheInstance.lambda
-        val notToBeTheInstanceFun = notToBeTheInstance.lambda
-        val notToEqualOneOfFun = notToEqualOneOf.lambda
-        val notToEqualOneInFun = notToEqualOneIn.lambda
+        val toEqualFun = toEqualSpec.lambda
+        val notToEqualFun = notToEqualSpec.lambda
+        val toBeTheInstanceFun = toBeTheInstanceSpec.lambda
+        val notToBeTheInstanceFun = notToBeTheInstanceSpec.lambda
+        val notToEqualOneOfFun = notToEqualOneOfSpec.lambda
+        val notToEqualOneInFun = notToEqualOneInSpec.lambda
 
-        context(description) {
-            context("same") {
-                it("${toEqual.name} does not throw") {
+        describe(description) {
+            describe("same") {
+                it("${toEqualSpec.name} does not throw") {
                     expectSubject.toEqualFun(test)
                 }
-                it("${notToEqual.name} throws AssertionError") {
+                it("${notToEqualSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.notToEqualFun(test)
                     }.toThrow<AssertionError>()
                 }
-                it("${toBeTheInstance.name} does not throw") {
+                it("${toBeTheInstanceSpec.name} does not throw") {
                     expectSubject.toBeTheInstanceFun(test)
                 }
-                it("${notToBeTheInstance.name} throws AssertionError") {
+                it("${notToBeTheInstanceSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.notToBeTheInstanceFun(test)
                     }.toThrow<AssertionError>()
                 }
-                it("${notToEqualOneOf.name} throws AssertionError") {
+                it("${notToEqualOneOfSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.notToEqualOneOfFun(test, emptyArray())
                     }.toThrow<AssertionError> { messageToContain(NOT_TO_EQUAL_ONE_IN.getDefault()) }
                 }
-                it("${notToEqualOneIn.name} throws AssertionError") {
+                it("${notToEqualOneInSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.notToEqualOneInFun(listOf(test))
                     }.toThrow<AssertionError> { messageToContain(NOT_TO_EQUAL_ONE_IN.getDefault()) }
                 }
             }
-            context("not same but one equals the other") {
+            describe("not same but one equals the other") {
                 val other = DataClass(true)
-                it("${toEqual.name} does not throw") {
+                it("${toEqualSpec.name} does not throw") {
                     expectSubject.toEqualFun(other)
                 }
-                it("${notToEqual.name} throws AssertionError") {
+                it("${notToEqualSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.notToEqualFun(other)
                     }.toThrow<AssertionError>()
                 }
-                it("${toBeTheInstance.name} throws AssertionError") {
+                it("${toBeTheInstanceSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.toBeTheInstanceFun(other)
                     }.toThrow<AssertionError>()
                 }
-                it("${notToBeTheInstance.name} does not throw") {
+                it("${notToBeTheInstanceSpec.name} does not throw") {
                     expectSubject.notToBeTheInstanceFun(other)
                 }
-                it("${notToEqualOneOf.name} throws AssertionError") {
+                it("${notToEqualOneOfSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.notToEqualOneOfFun(other, emptyArray())
                     }.toThrow<AssertionError> { messageToContain(NOT_TO_EQUAL_ONE_IN.getDefault()) }
                 }
-                it("${notToEqualOneIn.name} throws AssertionError") {
+                it("${notToEqualOneInSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.notToEqualOneInFun(listOf(other))
                     }.toThrow<AssertionError> { messageToContain(NOT_TO_EQUAL_ONE_IN.getDefault()) }
                 }
             }
-            context("one does not equal the other") {
+            describe("one does not equal the other") {
                 val other = DataClass(false)
-                it("${toEqual.name} does not throw") {
+                it("${toEqualSpec.name} does not throw") {
                     expect {
                         expectSubject.toEqualFun(other)
                     }.toThrow<AssertionError>()
                 }
-                it("${notToEqual.name} throws AssertionError") {
+                it("${notToEqualSpec.name} throws AssertionError") {
                     expectSubject.notToEqualFun(other)
                 }
-                it("${toBeTheInstance.name} throws AssertionError") {
+                it("${toBeTheInstanceSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.toBeTheInstanceFun(other)
                     }.toThrow<AssertionError>()
                 }
-                it("${notToBeTheInstance.name} does not throw") {
+                it("${notToBeTheInstanceSpec.name} does not throw") {
                     expectSubject.notToBeTheInstanceFun(other)
                 }
-                it("${notToEqualOneOf.name} does not throw") {
+                it("${notToEqualOneOfSpec.name} does not throw") {
                     expectSubject.notToEqualOneOfFun(other, emptyArray())
                 }
-                it("${notToEqualOneIn.name} does not throw") {
+                it("${notToEqualOneInSpec.name} does not throw") {
                     expectSubject.notToEqualOneInFun(listOf(other))
                 }
             }
         }
     }
 
-    fun <T : Any> Suite.checkNull(
+    private fun <T : Any> TestFactoryBuilder<ExpectTestExecutableForTests>.checkNull(
         description: String,
-        toEqual: Fun1<T?, T?>,
-        notToEqual: Fun1<T?, T?>,
-        toBeTheInstance: Fun1<T?, T?>,
-        notToBeTheInstance: Fun1<T?, T?>,
-        notToEqualOneOf: Fun2<T?, T?, Array<T?>>,
-        notToEqualOneIn: Fun1<T?, Iterable<T?>>,
+        toEqualSpec: Fun1<T?, T?>,
+        notToEqualSpec: Fun1<T?, T?>,
+        toBeTheInstanceSpec: Fun1<T?, T?>,
+        notToBeTheInstanceSpec: Fun1<T?, T?>,
+        notToEqualOneOfSpec: Fun2<T?, T?, Array<T?>>,
+        notToEqualOneInSpec: Fun1<T?, Iterable<T?>>,
         value: T,
         emptyArray: Array<T?>
     ) {
 
-        val toEqualFun = toEqual.lambda
-        val notToEqualFun = notToEqual.lambda
-        val toBeTheInstanceFun = toBeTheInstance.lambda
-        val notToBeTheInstanceFun = notToBeTheInstance.lambda
-        val notToEqualOneOfFun = notToEqualOneOf.lambda
-        val notToEqualOneInFun = notToEqualOneIn.lambda
+        val toEqualFun = toEqualSpec.lambda
+        val notToEqualFun = notToEqualSpec.lambda
+        val toBeTheInstanceFun = toBeTheInstanceSpec.lambda
+        val notToBeTheInstanceFun = notToBeTheInstanceSpec.lambda
+        val notToEqualOneOfFun = notToEqualOneOfSpec.lambda
+        val notToEqualOneInFun = notToEqualOneInSpec.lambda
         val expectSubject = expect(null as T?)
 
-        context(description) {
-            context("one equals the other") {
-                it("${toEqual.name} does not throw") {
+        describe(description) {
+            describe("one equals the other") {
+                it("${toEqualSpec.name} does not throw") {
                     expectSubject.toEqualFun(null)
                 }
-                it("${toBeTheInstance.name} does not throw") {
+                it("${toBeTheInstanceSpec.name} does not throw") {
                     expectSubject.toBeTheInstanceFun(null)
                 }
-                it("${notToEqual.name} throws AssertionError") {
+                it("${notToEqualSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.notToEqualFun(null)
                     }.toThrow<AssertionError> { messageToContain(NOT_TO_EQUAL.getDefault()) }
                 }
-                it("${notToBeTheInstance.name} throws AssertionError") {
+                it("${notToBeTheInstanceSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.notToBeTheInstanceFun(null)
                     }.toThrow<AssertionError> { messageToContain(NOT_TO_BE_THE_INSTANCE.getDefault()) }
                 }
-                it("${notToEqualOneOf.name} throws AssertionError") {
+                it("${notToEqualOneOfSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.notToEqualOneOfFun(null, emptyArray)
                     }.toThrow<AssertionError> { messageToContain(NOT_TO_EQUAL_ONE_IN.getDefault()) }
                 }
-                it("${notToEqualOneIn.name} throws AssertionError") {
+                it("${notToEqualOneInSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.notToEqualOneInFun(listOf(null))
                     }.toThrow<AssertionError> { messageToContain(NOT_TO_EQUAL_ONE_IN.getDefault()) }
                 }
             }
-            context("one does not equal the other") {
-                it("${toEqual.name} throws AssertionError") {
+            describe("one does not equal the other") {
+                it("${toEqualSpec.name} throws AssertionError") {
                     expect {
                         expect(null as T?).toEqualFun(value)
                     }.toThrow<AssertionError> {
                         messageToContain(TO_EQUAL.getDefault())
                     }
                 }
-                it("${notToEqual.name} does not throw") {
+                it("${notToEqualSpec.name} does not throw") {
                     expectSubject.notToEqualFun(value)
                 }
-                it("${toBeTheInstance.name} throws AssertionError") {
+                it("${toBeTheInstanceSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.toBeTheInstanceFun(value)
                     }.toThrow<AssertionError> { messageToContain(TO_BE_THE_INSTANCE.getDefault()) }
                 }
-                it("${notToBeTheInstance.name} does not throw") {
+                it("${notToBeTheInstanceSpec.name} does not throw") {
                     expectSubject.notToBeTheInstanceFun(value)
                 }
-                it("${notToEqualOneOf.name} does not throw") {
+                it("${notToEqualOneOfSpec.name} does not throw") {
                     expectSubject.notToEqualOneOfFun(value, emptyArray)
                 }
-                it("${notToEqualOneIn.name} does not throw") {
+                it("${notToEqualOneInSpec.name} does not throw") {
                     expectSubject.notToEqualOneInFun(listOf(value))
                 }
             }
         }
     }
 
-    describeFun(
-        toEqualInt,
-        notToEqualInt,
-        toBeTheInstanceInt,
-        notToBeTheInstanceInt,
-        notToEqualOneOfInt,
-        notToEqualOneInInt
+    @TestFactory
+    fun toEqual_notToEqual_toBeTheInstance_notToBeTheInstance_notToEqualOneOf_notToEqualOneIn() = testFactory(
+        toEqualIntSpec,
+        notToEqualIntSpec,
+        toBeTheInstanceIntSpec,
+        notToBeTheInstanceIntSpec,
+        notToEqualOneOfIntSpec,
+        notToEqualOneInIntSpec
     ) {
         checkInt(
             "primitive",
             expect(1),
-            toEqualInt,
-            notToEqualInt,
-            toBeTheInstanceInt,
-            notToBeTheInstanceInt,
-            notToEqualOneOfInt,
-            notToEqualOneInInt
+            toEqualIntSpec,
+            notToEqualIntSpec,
+            toBeTheInstanceIntSpec,
+            notToBeTheInstanceIntSpec,
+            notToEqualOneOfIntSpec,
+            notToEqualOneInIntSpec
         )
         checkInt(
             "nullable primitive",
             expect(1 as Int?),
-            toEqualNullableInt,
-            notToEqualNullableInt,
-            toBeTheInstanceNullableInt,
-            notToBeTheInstanceNullableInt,
-            notToEqualOneOfNullableInt,
-            notToBeNullableInt
+            toEqualNullableIntSpec,
+            notToEqualNullableIntSpec,
+            toBeTheInstanceNullableIntSpec,
+            notToBeTheInstanceNullableIntSpec,
+            notToEqualOneOfNullableIntSpec,
+            notToBeNullableIntSpec
         )
 
         val subject = DataClass(true)
         checkDataClass(
             "class",
             expect(subject),
-            toEqualDataClass,
-            notToEqualDataClass,
-            toBeTheInstanceDataClass,
-            notToBeTheInstanceDataClass,
-            notToEqualOneOfDataClass,
-            notToEqualOneInDataClass,
+            toEqualDataClassSpec,
+            notToEqualDataClassSpec,
+            toBeTheInstanceDataClassSpec,
+            notToBeTheInstanceDataClassSpec,
+            notToEqualOneOfDataClassSpec,
+            notToEqualOneInDataClassSpec,
             subject
         )
         checkDataClass(
             "nullable class",
             expect(subject as DataClass?),
-            toEqualNullableDataClass,
-            notToEqualNullableDataClass,
-            toBeTheInstanceNullableDataClass,
-            notToBeTheInstanceNullableDataClass,
-            notToEqualOneOfNullableDataClass,
-            notToEqualOneInNullableDataClass,
+            toEqualNullableDataClassSpec,
+            notToEqualNullableDataClassSpec,
+            toBeTheInstanceNullableDataClassSpec,
+            notToBeTheInstanceNullableDataClassSpec,
+            notToEqualOneOfNullableDataClassSpec,
+            notToEqualOneInNullableDataClassSpec,
             subject
         )
 
         checkNull(
             "null as Int?",
-            toEqualNullableInt,
-            notToEqualNullableInt,
-            toBeTheInstanceNullableInt,
-            notToBeTheInstanceNullableInt,
-            notToEqualOneOfNullableInt,
-            notToBeNullableInt,
+            toEqualNullableIntSpec,
+            notToEqualNullableIntSpec,
+            toBeTheInstanceNullableIntSpec,
+            notToBeTheInstanceNullableIntSpec,
+            notToEqualOneOfNullableIntSpec,
+            notToBeNullableIntSpec,
             2,
             emptyArray<Int?>()
         )
         checkNull(
             "null as DataClass?",
-            toEqualNullableDataClass,
-            notToEqualNullableDataClass,
-            toBeTheInstanceNullableDataClass,
-            notToBeTheInstanceNullableDataClass,
-            notToEqualOneOfNullableDataClass,
-            notToEqualOneInNullableDataClass,
+            toEqualNullableDataClassSpec,
+            notToEqualNullableDataClassSpec,
+            toBeTheInstanceNullableDataClassSpec,
+            notToBeTheInstanceNullableDataClassSpec,
+            notToEqualOneOfNullableDataClassSpec,
+            notToEqualOneInNullableDataClassSpec,
             subject,
             emptyArray<DataClass?>()
         )
     }
 
-    describeFun(toBeNull) {
+    @TestFactory
+    fun toBeNull() = testFactory(toBeNullSpec) { toBeNullFun ->
 
-        val toBeNullFun = toBeNull.lambda
-        context("subject is null") {
+        describe("subject is null") {
             val subject: Int? = null
             it("does not throw an Exception") {
                 expect(subject).toBeNullFun()
             }
         }
 
-        context("subject is not null") {
+        describe("subject is not null") {
             val subject: Int? = 1
             val testee = expect(1 as Int?)
-            val expectFun by memoized {
-                expect {
-                    testee.toBeNullFun()
-                }
+            val expectFun = expect {
+                testee.toBeNullFun()
             }
-            context("throws an AssertionError and exception message") {
+            describe("throws an AssertionError and exception message") {
                 it("contains the subject") {
                     expectFun.toThrow<AssertionError> { messageToContain(subject.toString()) }
                 }
@@ -520,10 +520,10 @@ abstract class AnyExpectationsSpec(
         }
     }
 
-    describeFun(toEqualNullableInt) {
-        val toEqualFun = toEqualNullableInt.lambda
+    @TestFactory
+    fun toEqualNullableInt() = testFactory(toEqualNullableIntSpec) { toEqualFun ->
 
-        context("subject is null") {
+        describe("subject is null") {
             val subject: Int? = null
             it("does not throw if null is passed") {
                 expect(subject).toEqualFun(null)
@@ -537,7 +537,7 @@ abstract class AnyExpectationsSpec(
             }
         }
 
-        context("subject is not null") {
+        describe("subject is not null") {
             val subject: Int? = 1
             it("does not throw if expected is subject") {
                 expect(subject).toEqualFun(subject)
@@ -559,9 +559,9 @@ abstract class AnyExpectationsSpec(
         }
     }
 
-    describeFun(toBeNullIfNullGivenElse) {
-        val toBeNullIfNullElseFun = toBeNullIfNullGivenElse.lambda
-        context("subject is null") {
+    @TestFactory
+    fun toBeNullIfNullGivenElse() = testFactory(toBeNullIfNullGivenElseSpec) { toBeNullIfNullElseFun ->
+        describe("subject is null") {
             val subject: Int? = null
             it("does not throw if null is passed") {
                 expect(subject).toBeNullIfNullElseFun(null)
@@ -575,7 +575,7 @@ abstract class AnyExpectationsSpec(
             }
         }
 
-        context("subject is not null") {
+        describe("subject is not null") {
             val subject: Int? = 1
             it("does not throw if sub assertion holds") {
                 expect(subject).toBeNullIfNullElseFun { toBeLessThan(2) }
@@ -599,97 +599,155 @@ abstract class AnyExpectationsSpec(
     }
 
 
-    describeFun(notToEqualNullFeature, notToEqualNull) {
-        val notToEqualNullFunctions = unifySignatures(notToEqualNullFeature, notToEqualNull)
+    @TestFactory
+    fun notToEqualNull() = testFactoryForFeatureNonFeature(
+        notToEqualNullFeatureSpec, notToEqualNullSpec
+    ) { name, notToEqualNullFun, hasExtraHint ->
 
-        context("subject is null") {
-            notToEqualNullFunctions.forEach { (name, notToEqualNullFun, hasExtraHint) ->
-                it("$name - throws an AssertionError" + showsSubExpectationIf(hasExtraHint)) {
+        describe("subject is null") {
+            it("$name - throws an AssertionError" + showsSubExpectationIf(hasExtraHint)) {
+                expect {
+                    expect(null as Int?).notToEqualNullFun { toEqual(1) }
+                }.toThrow<AssertionError> {
+                    messageToContain("$notToEqualNullButToBeInstanceOfDescr: Int (kotlin.Int)")
+                    if (hasExtraHint) messageToContain("$toEqualDescr: 1")
+                }
+            }
+        }
+
+        describe("subject is not null") {
+
+            describe("it allows to define an assertion for the subject") {
+                it("$name - does not throw if the assertion holds") {
+                    expect(1 as Int?).notToEqualNullFun { toBeLessThan(2) }
+                }
+
+                it("$name - throws an AssertionError if the assertion does not hold") {
                     expect {
-                        expect(null as Int?).notToEqualNullFun { toEqual(1) }
+                        expect(1 as Int?).notToEqualNullFun { toBeLessThan(0) }
                     }.toThrow<AssertionError> {
-                        messageToContain("$notToEqualNullButToBeInstanceOfDescr: Int (kotlin.Int)")
-                        if (hasExtraHint) messageToContain("$toEqualDescr: 1")
+                        messageToContain("$toBeLessThanDescr: 0")
+                    }
+                }
+            }
+            describe("it allows to define multiple assertions for the subject") {
+                it("$name - does not throw if the assertions hold") {
+                    expect(1 as Int?).notToEqualNullFun { toBeGreaterThan(0); toBeLessThan(2) }
+                }
+
+                it("$name - throws an AssertionError if one assertion does not hold") {
+                    expect {
+                        val i: Int? = 1
+                        expect(i).notToEqualNullFun { toBeGreaterThan(2); toBeLessThan(5) }
+                    }.toThrow<AssertionError> {
+                        message {
+                            toContain(toBeGreaterThanDescr)
+                            notToContain(toBeLessThanDescr)
+                        }
+                    }
+                }
+
+                it("$name - throws an AssertionError if both assertions do not hold " + (if (hasExtraHint) "and contains both messages" else "and contains only first message")) {
+                    expect {
+                        val i: Int? = 1
+                        expect(i).notToEqualNullFun { toBeGreaterThan(2); toBeLessThan(0) }
+                    }.toThrow<AssertionError> {
+                        messageToContain(toBeGreaterThanDescr)
+                        if (hasExtraHint) messageToContain(toBeLessThanDescr)
                     }
                 }
             }
         }
 
-        context("subject is not null") {
-
-            context("it allows to define an assertion for the subject") {
-                notToEqualNullFunctions.forEach { (name, notToBeNullFun, _) ->
-
-                    it("$name - does not throw if the assertion holds") {
-                        expect(1 as Int?).notToBeNullFun { toBeLessThan(2) }
-                    }
-
-                    it("$name - throws an AssertionError if the assertion does not hold") {
-                        expect {
-                            expect(1 as Int?).notToBeNullFun { toBeLessThan(0) }
-                        }.toThrow<AssertionError> {
-                            messageToContain("$toBeLessThanDescr: 0")
-                        }
-                    }
+        describe("in a feature assertion and subject is null") {
+            it("$name - throws an AssertionError" + showsSubExpectationIf(hasExtraHint)) {
+                class A(val i: Int? = null)
+                expect {
+                    expect(A()).feature(A::i).notToEqualNullFun { toEqual(1) }
+                }.toThrow<AssertionError> {
+                    messageToContain(
+                        A::class.simpleName!!,
+                        "$notToEqualNullButToBeInstanceOfDescr: Int (kotlin.Int)"
+                    )
+                    if (hasExtraHint) messageToContain("$toEqualDescr: 1")
                 }
             }
-            context("it allows to define multiple assertions for the subject") {
-                notToEqualNullFunctions.forEach { (name, notToBeNullFun, hasExtraHint) ->
-                    it("$name - does not throw if the assertions hold") {
-                        expect(1 as Int?).notToBeNullFun { toBeGreaterThan(0); toBeLessThan(2) }
-                    }
 
-                    it("$name - throws an AssertionError if one assertion does not hold") {
-                        expect {
-                            val i: Int? = 1
-                            expect(i).notToBeNullFun { toBeGreaterThan(2); toBeLessThan(5) }
-                        }.toThrow<AssertionError> {
-                            message {
-                                toContain(toBeGreaterThanDescr)
-                                notToContain(toBeLessThanDescr)
-                            }
-                        }
-                    }
+            it("$name - throws an AssertionError which contains subsequent expectations") {
+                class A(val i: Int? = null)
+                expect {
+                    expect(A()).feature(A::i).notToEqualNull { toBeLessThan(1) }
+                }.toThrow<AssertionError> {
+                    messageToContain(
+                        A::class.simpleName!!,
+                        "$notToEqualNullButToBeInstanceOfDescr: Int (kotlin.Int)",
+                        //TODO 2.1.0 check if kotlin bug is fixed by now and use $toBeLessThanDescr
+                        // see https://youtrack.jetbrains.com/issue/KT-63052
+                        "${TO_BE_LESS_THAN.getDefault()}: 1"
+                    )
+                }
+            }
+        }
+    }
 
-                    it("$name - throws an AssertionError if both assertions do not hold " + (if (hasExtraHint) "and contains both messages" else "and contains only first message")) {
-                        expect {
-                            val i: Int? = 1
-                            expect(i).notToBeNullFun { toBeGreaterThan(2); toBeLessThan(0) }
-                        }.toThrow<AssertionError> {
-                            messageToContain(toBeGreaterThanDescr)
-                            if (hasExtraHint) messageToContain(toBeLessThanDescr)
-                        }
-                    }
+    @TestFactory
+    fun toBeAnInstanceOfInt() = testFactoryForFeatureNonFeature<Any?, Int>(
+        toBeAnInstanceOfIntFeatureSpec, toBeAnInstanceOfIntSpec
+    ) { name, toBeAnInstanceOfIntFun, hasExtraHint ->
+
+        describe("subject is not in type hierarchy") {
+            it("$name - throws an AssertionError" + showsSubExpectationIf(hasExtraHint)) {
+                expect {
+                    expect("hello" as Any?).toBeAnInstanceOfIntFun { toEqual(1) }
+                }.toThrow<AssertionError> {
+                    messageToContain("$toBeAnInstanceOfDescr: Int (kotlin.Int)")
+                    if (hasExtraHint) messageToContain("$toEqualDescr: 1")
                 }
             }
         }
 
-        context("in a feature assertion and subject is null") {
-            notToEqualNullFunctions.forEach { (name, notToBeNullFun, hasExtraHint) ->
-                it("$name - throws an AssertionError" + showsSubExpectationIf(hasExtraHint)) {
-                    class A(val i: Int? = null)
-                    expect {
-                        expect(A()).feature(A::i).notToBeNullFun { toEqual(1) }
-                    }.toThrow<AssertionError> {
-                        messageToContain(
-                            A::class.simpleName!!,
-                            "$notToEqualNullButToBeInstanceOfDescr: Int (kotlin.Int)"
-                        )
-                        if (hasExtraHint) messageToContain("$toEqualDescr: 1")
-                    }
+
+        describe("subject is the same type") {
+            describe("it allows to perform sub assertions") {
+                it("$name - does not throw if it holds") {
+                    expect(1 as Any?).toBeAnInstanceOfIntFun { toBeLessThan(2) }
                 }
 
-                it("$name - throws an AssertionError which contains subsequent expectations") {
-                    class A(val i: Int? = null)
+                val expectedLessThan = 2
+                val actualValue: Any? = 5
+                it("$name - throws if it does not hold") {
                     expect {
-                        expect(A()).feature(A::i).notToEqualNull { toBeLessThan(1) }
+                        expect(actualValue).toBeAnInstanceOfIntFun { toBeLessThan(expectedLessThan) }
+                    }.toThrow<AssertionError> {
+                        messageToContain(actualValue as Any, toBeLessThanDescr, expectedLessThan)
+                    }
+                }
+            }
+        }
+    }
+
+    @TestFactory
+    fun toBeAnInstanceOfSuperType() = testFactoryForFeatureNonFeature<Any?, SuperType>(
+        toBeAnInstanceOfSuperTypeFeatureSpec, toBeAnInstanceOfSuperTypeSpec
+    ) { name, toBeAnInstanceOfSuperTypeFun, _ ->
+
+        describe("subject is a subtype") {
+            describe("it allows to perform sub assertions") {
+                it("$name - does not throw if it holds") {
+                    val subject = SubType()
+                    expect(subject as Any?).toBeAnInstanceOfSuperTypeFun { toBeTheInstance(subject) }
+                }
+
+                it("$name - throws if it does not hold") {
+                    val subject = SubType()
+                    val otherSubType = SubType()
+                    expect {
+                        expect(subject as Any?).toBeAnInstanceOfSuperTypeFun { toBeTheInstance(otherSubType) }
                     }.toThrow<AssertionError> {
                         messageToContain(
-                            A::class.simpleName!!,
-                            "$notToEqualNullButToBeInstanceOfDescr: Int (kotlin.Int)",
-                            //TODO 2.1.0 check if kotlin bug is fixed by now and use $toBeLessThanDescr
-                            // see https://youtrack.jetbrains.com/issue/KT-63052
-                            "${TO_BE_LESS_THAN.getDefault()}: 1"
+                            subject.toString(),
+                            TO_BE_THE_INSTANCE.getDefault(),
+                            otherSubType.toString()
                         )
                     }
                 }
@@ -697,109 +755,48 @@ abstract class AnyExpectationsSpec(
         }
     }
 
-    describeFun(toBeAnInstanceOfIntFeature, toBeAnInstanceOfInt) {
-        val toBeAnInstanceOfIntFunctions = unifySignatures<Any?, Int>(toBeAnInstanceOfIntFeature, toBeAnInstanceOfInt)
+    @TestFactory
+    fun toBeAnInstanceOfSubType() = testFactoryForFeatureNonFeature<Any?, SubType>(
+        toBeAnInstanceOfSubTypeFeatureSpec, toBeAnInstanceOfSubTypeSpec
+    ) { name, toBeAnInstanceOfSubTypeFun, hasExtraHint ->
 
-        context("subject is not in type hierarchy") {
-            toBeAnInstanceOfIntFunctions.forEach { (name, toBeAnInstanceOfInt, hasExtraHint) ->
-                it("$name - throws an AssertionError" + showsSubExpectationIf(hasExtraHint)) {
-                    expect {
-                        expect("hello" as Any?).toBeAnInstanceOfInt { toEqual(1) }
-                    }.toThrow<AssertionError> {
-                        messageToContain("$toBeAnInstanceOfDescr: Int (kotlin.Int)")
-                        if (hasExtraHint) messageToContain("$toEqualDescr: 1")
-                    }
-                }
-            }
-        }
+        describe("subject is a supertype") {
+            it("$name - throws an AssertionError" + showsSubExpectationIf(hasExtraHint)) {
 
-
-        context("subject is the same type") {
-            context("it allows to perform sub assertions") {
-                toBeAnInstanceOfIntFunctions.forEach { (name, toBeAnInstanceOfInt, _) ->
-                    it("$name - does not throw if it holds") {
-                        expect(1 as Any?).toBeAnInstanceOfInt { toBeLessThan(2) }
-                    }
-
-                    val expectedLessThan = 2
-                    val actualValue: Any? = 5
-                    it("$name - throws if it does not hold") {
-                        expect {
-                            expect(actualValue).toBeAnInstanceOfInt { toBeLessThan(expectedLessThan) }
-                        }.toThrow<AssertionError> {
-                            messageToContain(actualValue as Any, toBeLessThanDescr, expectedLessThan)
-                        }
-                    }
-                }
-            }
-        }
-
-        context("subject is a subtype") {
-            val toBeAnInstanceOfSuperTypeFunctions =
-                unifySignatures<Any?, SuperType>(toBeAnInstanceOfSuperTypeFeature, toBeAnInstanceOfSuperType)
-
-            context("it allows to perform sub assertions") {
-                toBeAnInstanceOfSuperTypeFunctions.forEach { (name, toBeAnInstanceOfSuperType, _) ->
-                    it("$name - does not throw if it holds") {
-                        val subject = SubType()
-                        expect(subject as Any?).toBeAnInstanceOfSuperType { toBeTheInstance(subject) }
-                    }
-
-                    it("$name - throws if it does not hold") {
-                        val subject = SubType()
-                        val otherSubType = SubType()
-                        expect {
-                            expect(subject as Any?).toBeAnInstanceOfSuperType { toBeTheInstance(otherSubType) }
-                        }.toThrow<AssertionError> {
-                            messageToContain(
-                                subject.toString(),
-                                TO_BE_THE_INSTANCE.getDefault(),
-                                otherSubType.toString()
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        context("subject is a supertype") {
-            val toBeAnInstanceOfSubTypeFunctions =
-                unifySignatures<Any?, SubType>(toBeAnInstanceOfSubTypeFeature, toBeAnInstanceOfSubType)
-            toBeAnInstanceOfSubTypeFunctions.forEach { (name, toBeAnInstanceOfSubType, hasExtraHint) ->
-                it("$name - throws an AssertionError" + showsSubExpectationIf(hasExtraHint)) {
-
-                    expect {
-                        expect(SuperType() as Any?).toBeAnInstanceOfSubType { toBeTheInstance(SubType()) }
-                    }.toThrow<AssertionError> {
-                        messageToContain(
-                            SuperType::class.fullName,
-                            TO_BE_AN_INSTANCE_OF.getDefault(), SubType::class.fullName
-                        )
-                        if (hasExtraHint) messageToContain(TO_BE_THE_INSTANCE.getDefault())
-                    }
+                expect {
+                    expect(SuperType() as Any?).toBeAnInstanceOfSubTypeFun { toBeTheInstance(SubType()) }
+                }.toThrow<AssertionError> {
+                    messageToContain(
+                        SuperType::class.fullName,
+                        TO_BE_AN_INSTANCE_OF.getDefault(), SubType::class.fullName
+                    )
+                    if (hasExtraHint) messageToContain(TO_BE_THE_INSTANCE.getDefault())
                 }
             }
         }
     }
 
-    describeFun(notToBeInstanceOfSuperType) {
-        val notToBeInstanceOfSuperTypeFun = notToBeInstanceOfSuperType.lambda
-        val notToBeInstanceOfKClassFun = notToBeInstanceOfKClass.lambda
-        val notToBeInstanceOfKClassesFun = notToBeInstanceOfKClasses.lambda
-        context("subject is not in type hierarchy") {
-            it("${notToBeInstanceOfSuperType.name} -- does not throw") {
+    @TestFactory
+    fun notToBeInstanceOf() = testFactory(
+        notToBeInstanceOfSuperTypeSpec, notToBeInstanceOfKClassSpec, notToBeInstanceOfKClassesSpec
+    ) {
+        val notToBeInstanceOfSuperTypeFun = notToBeInstanceOfSuperTypeSpec.lambda
+        val notToBeInstanceOfKClassFun = notToBeInstanceOfKClassSpec.lambda
+        val notToBeInstanceOfKClassesFun = notToBeInstanceOfKClassesSpec.lambda
+        describe("subject is not in type hierarchy") {
+            it("${notToBeInstanceOfSuperTypeSpec.name} -- does not throw") {
                 expect(1 as Any).notToBeInstanceOfSuperTypeFun()
             }
-            it("${notToBeInstanceOfKClass.name} -- does not throw") {
+            it("${notToBeInstanceOfKClassSpec.name} -- does not throw") {
                 expect(1 as Any).notToBeInstanceOfKClassFun(String::class)
             }
-            it("${notToBeInstanceOfKClasses.name} -- does not throw") {
+            it("${notToBeInstanceOfKClassesSpec.name} -- does not throw") {
                 expect(1 as Any).notToBeInstanceOfKClassesFun(String::class, arrayOf(Long::class, Double::class))
             }
         }
 
-        context("subject is the same type") {
-            it("${notToBeInstanceOfSuperType.name} -- throws") {
+        describe("subject is the same type") {
+            it("${notToBeInstanceOfSuperTypeSpec.name} -- throws") {
                 expect {
                     expect(SuperType() as Any).notToBeInstanceOfSuperTypeFun()
                 }.toThrow<AssertionError> {
@@ -809,7 +806,7 @@ abstract class AnyExpectationsSpec(
                     }
                 }
             }
-            it("${notToBeInstanceOfKClass.name} -- throws") {
+            it("${notToBeInstanceOfKClassSpec.name} -- throws") {
                 expect {
                     expect(SuperType() as Any).notToBeInstanceOfKClassFun(SuperType::class)
                 }.toThrow<AssertionError> {
@@ -819,7 +816,7 @@ abstract class AnyExpectationsSpec(
                     }
                 }
             }
-            it("${notToBeInstanceOfKClasses.name} -- throws if first type is SuperType") {
+            it("${notToBeInstanceOfKClassesSpec.name} -- throws if first type is SuperType") {
                 expect {
                     expect(SuperType() as Any).notToBeInstanceOfKClassesFun(
                         SuperType::class,
@@ -834,7 +831,7 @@ abstract class AnyExpectationsSpec(
                     }
                 }
             }
-            it("${notToBeInstanceOfKClasses.name} -- throws if one of the other types is SuperType") {
+            it("${notToBeInstanceOfKClassesSpec.name} -- throws if one of the other types is SuperType") {
                 expect {
                     expect(SuperType() as Any).notToBeInstanceOfKClassesFun(
                         Int::class,
@@ -851,8 +848,8 @@ abstract class AnyExpectationsSpec(
             }
         }
 
-        context("subject is a subtype") {
-            it("${notToBeInstanceOfSuperType.name} -- throws") {
+        describe("subject is a subtype") {
+            it("${notToBeInstanceOfSuperTypeSpec.name} -- throws") {
                 expect {
                     expect(SubType() as Any).notToBeInstanceOfSuperTypeFun()
                 }.toThrow<AssertionError> {
@@ -862,7 +859,7 @@ abstract class AnyExpectationsSpec(
                     }
                 }
             }
-            it("${notToBeInstanceOfKClass.name} -- throws") {
+            it("${notToBeInstanceOfKClassSpec.name} -- throws") {
                 expect {
                     expect(SubType() as Any).notToBeInstanceOfKClassFun(SuperType::class)
                 }.toThrow<AssertionError> {
@@ -872,7 +869,7 @@ abstract class AnyExpectationsSpec(
                     }
                 }
             }
-            it("${notToBeInstanceOfKClasses.name} -- throws if first type is a subtype") {
+            it("${notToBeInstanceOfKClassesSpec.name} -- throws if first type is a subtype") {
                 expect {
                     expect(SubType() as Any).notToBeInstanceOfKClassesFun(
                         SuperType::class,
@@ -887,7 +884,7 @@ abstract class AnyExpectationsSpec(
                     }
                 }
             }
-            it("${notToBeInstanceOfKClasses.name} -- throws if one of the other types is a subtype ") {
+            it("${notToBeInstanceOfKClassesSpec.name} -- throws if one of the other types is a subtype ") {
                 expect {
                     expect(SubType() as Any).notToBeInstanceOfKClassesFun(
                         Int::class,
@@ -903,7 +900,7 @@ abstract class AnyExpectationsSpec(
                 }
             }
 
-            it("${notToBeInstanceOfKClasses.name} -- throws and lists all types which violates the expectation") {
+            it("${notToBeInstanceOfKClassesSpec.name} -- throws and lists all types which violates the expectation") {
                 expect {
                     expect(SubType() as Any).notToBeInstanceOfKClassesFun(
                         SuperInterface::class,
@@ -922,14 +919,14 @@ abstract class AnyExpectationsSpec(
             }
         }
 
-        context("subject is a supertype") {
-            it("${notToBeInstanceOfSuperType.name} -- does not throw") {
+        describe("subject is a supertype") {
+            it("${notToBeInstanceOfSuperTypeSpec.name} -- does not throw") {
                 expect(object : SuperInterface {} as Any).notToBeInstanceOfSuperTypeFun()
             }
-            it("${notToBeInstanceOfKClass.name} -- does not throw") {
+            it("${notToBeInstanceOfKClassSpec.name} -- does not throw") {
                 expect(object : SuperInterface {} as Any).notToBeInstanceOfKClassFun(SuperType::class)
             }
-            it("${notToBeInstanceOfKClasses.name} -- does not throw") {
+            it("${notToBeInstanceOfKClassesSpec.name} -- does not throw") {
                 expect(object : SuperInterface {} as Any).notToBeInstanceOfKClassesFun(
                     SubType::class,
                     arrayOf(Long::class, Double::class)
@@ -938,22 +935,26 @@ abstract class AnyExpectationsSpec(
         }
     }
 
-    prefixedDescribe("property `${andPair.name}` immediate") {
+    @TestFactory
+    fun propertyAnd() = testFactory(andPairSpec) { andFun ->
         it("returns the same container") {
             val container = expect(1)
-            expect(container.(andPair.lambda)()).toEqual(container)
-        }
-    }
-    prefixedDescribe("`${andLazyPair.name}` group") {
-        it("returns the same container") {
-            val container = expect(1)
-            expect(container.(andLazyPair.lambda){ toEqual(1) }).toEqual(container)
+            expect(container.andFun()).toEqual(container)
         }
     }
 
-    prefixedDescribe("because") {
-        val becauseFun = because.lambda
-        val becauseFunForInt = becauseInt.lambda
+    @TestFactory
+    fun andLazyGroup() = testFactory(andLazyPairSpec) { andLazyFun ->
+        it("returns the same container") {
+            val container = expect(1)
+            expect(container.andLazyFun { toEqual(1) }).toEqual(container)
+        }
+    }
+
+    @TestFactory
+    fun because() = testFactory(becauseSpec, becauseIntSpec) {
+        val becauseFun = becauseSpec.lambda
+        val becauseIntFun = becauseIntSpec.lambda
 
         fun Expect<String>.containsBecause(reason: String) =
             toContain.exactly(1).value("$separator${informationBulletPoint}${BECAUSE.getDefault().format(reason)}")
@@ -982,7 +983,7 @@ abstract class AnyExpectationsSpec(
         it("provoke the failing of two assertions") {
             expect {
                 expect(21)
-                    .becauseFunForInt("we use the definition that teens are between 12 and 18 years old") {
+                    .becauseIntFun("we use the definition that teens are between 12 and 18 years old") {
                         toBeGreaterThanOrEqualTo(12)
                         toBeLessThan(18)
                         notToEqualOneOf(21)
@@ -994,10 +995,9 @@ abstract class AnyExpectationsSpec(
             }
         }
     }
-
-}) {
-    data class DataClass(val isWhatever: Boolean)
-    interface SuperInterface
-    open class SuperType : SuperInterface
-    class SubType : SuperType()
 }
+
+data class DataClass(val isWhatever: Boolean)
+interface SuperInterface
+open class SuperType : SuperInterface
+class SubType : SuperType()
