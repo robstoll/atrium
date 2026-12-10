@@ -1,4 +1,4 @@
-#@ Version: 1.2.0
-tag	file	relativeTarget	tagFilter	hasPlaceholder	sha512
-v6.0.0	src/.github/workflows/matrix_commons.mjs	../.github/workflows/matrix_commons.mjs	.*	false	81fc6e2f025cc458eff150053c89b30a0e25f5ee3526d0c7d85f27f18839108f939b634dc1255e86d5cf18d96e73ca3672f6ff9b0df3aaf9ae7403b8c6ef1f46
-v6.0.0	src/.github/workflows/vlsi_matrix_builder.mjs	../.github/workflows/vlsi_matrix_builder.mjs	.*	false	0ca0c017ab02327a4824a4645382b2ac0160eb4836a2a69a5e72932975f34e00a7e645b3b5fb43c4876d36dc11af5e9f0531083124ceb04f745339d76fd6d419
+#@ Version: 1.4.0
+tag	file	relativeTarget	tagFilter	hasPlaceholder	excludeFilesMatching	sha512
+v6.0.1	src/.github/workflows/matrix_commons.mjs	../.github/workflows/matrix_commons.mjs	.*	false	^$	f050ea3e93c592ba961ac0ea0fe28dbf4d323eac251de91ed6d13802279cfb7a3bd23dad175eef8f522e6ed6b5750c21d4bb45f094f580e9f2aee3ecf529fda5
+v6.0.1	src/.github/workflows/vlsi_matrix_builder.mjs	../.github/workflows/vlsi_matrix_builder.mjs	.*	false	^$	7c77b68811180ff0372f544daf1e1fe5296d6d3527b42fbb4e5c13a5690586bb1b54a21410eb2c10edc72b2c1e459e948192397e51e17918b64426666b610e94
