@@ -1,12 +1,13 @@
 package ch.tutteli.atrium.api.fluent.en_GB
 
+import ch.tutteli.atrium.api.verbs.internal.expect
 import ch.tutteli.atrium.creating.Expect
 import ch.tutteli.atrium.specs.integration.TestData
-import ch.tutteli.atrium.specs.notImplemented
+import kotlin.test.Test
 
 internal typealias F = Expect<TestData>.() -> Unit
 
-class FeatureExpectationsBoundedReferenceSpec : ch.tutteli.atrium.specs.integration.FeatureExpectationsSpec(
+class FeatureExpectationsBoundedReferenceTest : ch.tutteli.atrium.specs.integration.AbstractFeatureExpectationsTest(
     propertyImmediate,
     propertyLazy,
     f0Immediate,
@@ -106,21 +107,21 @@ class FeatureExpectationsBoundedReferenceSpec : ch.tutteli.atrium.specs.integrat
         val f5EmptyAssertionCreator: F = { feature({ f(it::return5, "a", 1, true, 1.2, 'b') }) {} }
     }
 
-    @Suppress("unused", "UNUSED_VALUE")
-    private fun ambiguityTest() {
-        val a1: Expect<Collection<Int>> = notImplemented()
-        val a1b: Expect<Collection<Int?>> = notImplemented()
+    @Suppress("unused")
+    @Test
+    fun ambiguityTest() {
+        val a1: Expect<Collection<Int>> = expect(listOf(1, 2))
+        val a1b: Expect<Collection<Int?>> = expect(listOf(1, null))
 
-        val star: Expect<Collection<*>> = notImplemented()
+        val star: Expect<Collection<*>> = expect(listOf<Any?>("a", 1))
 
         a1.feature { f(it::size) }
-        a1.feature({ f(it::size) }) {}
+        a1.feature({ f(it::size) }) { toEqual(2) }
 
         a1b.feature { f(it::size) }
-        a1b.feature({ f(it::size) }) {}
+        a1b.feature({ f(it::size) }) { toEqual(2) }
 
         star.feature { f(it::size) }
-        star.feature({ f(it::size) }) {}
+        star.feature({ f(it::size) }) { toEqual(2) }
     }
 }
-

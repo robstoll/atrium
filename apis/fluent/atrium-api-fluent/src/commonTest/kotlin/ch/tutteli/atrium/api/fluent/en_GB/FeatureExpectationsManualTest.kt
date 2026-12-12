@@ -1,7 +1,8 @@
 package ch.tutteli.atrium.api.fluent.en_GB
 
+import kotlin.test.Test
 
-class FeatureExpectationsManualSpec : ch.tutteli.atrium.specs.integration.FeatureExpectationsSpec(
+class FeatureExpectationsManualTest : ch.tutteli.atrium.specs.integration.AbstractFeatureExpectationsTest(
     propertyImmediate,
     propertyLazy,
     f0Immediate,
@@ -101,5 +102,7 @@ class FeatureExpectationsManualSpec : ch.tutteli.atrium.specs.integration.Featur
         val f5EmptyAssertionCreator: F =
             { feature("return5(\"a\", 1, true, 1.2, 'b')", { return5("a", 1, true, 1.2, 'b') }) {} }
     }
-}
 
+    @Test
+    fun trigger_run_gutter() = Unit
+}
