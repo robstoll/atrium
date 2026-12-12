@@ -609,7 +609,7 @@ abstract class AbstractAnyExpectationsTest(
                 expect {
                     expect(null as Int?).notToEqualNullFun { toEqual(1) }
                 }.toThrow<AssertionError> {
-                    messageToContain("$notToEqualNullButToBeInstanceOfDescr: Int (kotlin.Int)")
+                    messageToContain("$notToEqualNullButToBeInstanceOfDescr: ${Int::class.simpleName}")
                     if (hasExtraHint) messageToContain("$toEqualDescr: 1")
                 }
             }
@@ -667,7 +667,7 @@ abstract class AbstractAnyExpectationsTest(
                 }.toThrow<AssertionError> {
                     messageToContain(
                         A::class.simpleName!!,
-                        "$notToEqualNullButToBeInstanceOfDescr: Int (kotlin.Int)"
+                        "$notToEqualNullButToBeInstanceOfDescr: ${Int::class.simpleName}"
                     )
                     if (hasExtraHint) messageToContain("$toEqualDescr: 1")
                 }
@@ -680,7 +680,7 @@ abstract class AbstractAnyExpectationsTest(
                 }.toThrow<AssertionError> {
                     messageToContain(
                         A::class.simpleName!!,
-                        "$notToEqualNullButToBeInstanceOfDescr: Int (kotlin.Int)",
+                        "$notToEqualNullButToBeInstanceOfDescr: ${Int::class.simpleName}",
                         //TODO 2.1.0 check if kotlin bug is fixed by now and use $toBeLessThanDescr
                         // see https://youtrack.jetbrains.com/issue/KT-63052
                         "${TO_BE_LESS_THAN.getDefault()}: 1"
@@ -700,7 +700,7 @@ abstract class AbstractAnyExpectationsTest(
                 expect {
                     expect("hello" as Any?).toBeAnInstanceOfIntFun { toEqual(1) }
                 }.toThrow<AssertionError> {
-                    messageToContain("$toBeAnInstanceOfDescr: Int (kotlin.Int)")
+                    messageToContain("$toBeAnInstanceOfDescr: ${Int::class.simpleName}")
                     if (hasExtraHint) messageToContain("$toEqualDescr: 1")
                 }
             }
@@ -791,7 +791,8 @@ abstract class AbstractAnyExpectationsTest(
                 expect(1 as Any).notToBeInstanceOfKClassFun(String::class)
             }
             it("${notToBeInstanceOfKClassesSpec.name} -- does not throw") {
-                expect(1 as Any).notToBeInstanceOfKClassesFun(String::class, arrayOf(Long::class, Double::class))
+                // on JS every Int is also an instance of Double (both are Number at runtime), hence use a String subject
+                expect("hello" as Any).notToBeInstanceOfKClassesFun(Int::class, arrayOf(Long::class, Double::class))
             }
         }
 
