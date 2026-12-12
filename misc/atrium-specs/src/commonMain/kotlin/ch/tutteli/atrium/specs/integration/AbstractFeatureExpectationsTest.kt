@@ -187,7 +187,8 @@ abstract class AbstractFeatureExpectationsTest(
                 expect {
                     expect(TestData("hello robert and some additional text", 1)).itsLazyWithNestedImmediate()
                 }.toThrow<AssertionError> {
-                    messageToContain("$lazyWithNestedImmediateFeatureInfo: 37", "$toEqualDescr: 12")
+                    messageToContainFeatureInfo("$lazyWithNestedImmediateFeatureInfo: 37")
+                    messageToContain("$toEqualDescr: 12")
                 }
             }
         }
@@ -199,7 +200,8 @@ abstract class AbstractFeatureExpectationsTest(
                 expect {
                     expect(TestData("hello robert and some additional text", 1)).itsLazyWithNestedLazy()
                 }.toThrow<AssertionError> {
-                    messageToContain("$lazyWithNestedLazyFeatureInfo: 37", "$toEqualDescr: 12")
+                    messageToContainFeatureInfo("$lazyWithNestedLazyFeatureInfo: 37")
+                    messageToContain("$toEqualDescr: 12")
                 }
             }
         }
@@ -233,6 +235,35 @@ abstract class AbstractFeatureExpectationsTest(
         }
     }
 
+    /**
+     * The source info of a callable is rendered as `file:line` on JVM but as `file:line:column` on JS.
+     * Hence, in case the given [featureInfo] is based on `definedIn(...)`, we expect an optional `:column`
+     * before the closing paren and use a regex accordingly; everything is escaped so that the rest matches literally.
+     */
+    private fun Expect<AssertionError>.messageToContainFeatureInfo(featureInfo: String) {
+        message {
+            toContainRegex(featureInfo.toLiteralRegexWithOptionalColumn())
+        }
+    }
+
+    /**
+     * Turns this string into a regex which matches it literally, except that a `definedIn(file:line)` part
+     * gets an optional `:column` before its closing paren:
+     * the source info of a callable is rendered as `file:line` on JVM but as `file:line:column` on JS.
+     */
+    private fun String.toLiteralRegexWithOptionalColumn(): String {
+        val escape: (String) -> String = { s -> s.replace(Regex("([\\\\.()\\[\\]{}$^+?*|])")) { m -> "\\" + m.value } }
+        val start = indexOf("definedIn(")
+        if (start < 0) return escape(this)
+        val lineStart = start + "definedIn(".length
+        val close = indexOf(')', lineStart)
+        if (close < 0) return escape(this)
+        return escape(substring(0, lineStart)) +
+            escape(substring(lineStart, close)) +
+            "(?::\\d+)?\\)" +
+            escape(substring(close + 1))
+    }
+
     private fun <T> TestFactoryBuilder<ExpectTestExecutableForTests>.checkGenericNarrowingAssertionWithExceptionMessage(
         description: String,
         act: (T.() -> Unit) -> Unit,
@@ -244,7 +275,7 @@ abstract class AbstractFeatureExpectationsTest(
                     expect {
                         act(assertion)
                     }.toThrow<AssertionError> {
-                        messageToContain(stringInExceptionMessage)
+                        messageToContainFeatureInfo(stringInExceptionMessage)
                         if (additionalContentInException != null) {
                             messageToContain(additionalContentInException)
                         }
@@ -266,7 +297,7 @@ abstract class AbstractFeatureExpectationsTest(
                         act(assertion)
                     }.toThrow<AssertionError> {
                         if (isAbleToEvaluateDescription) {
-                            messageToContain(stringInExceptionMessage)
+                            messageToContainFeatureInfo(stringInExceptionMessage)
                         } else {
                             messageToContain(ch.tutteli.atrium.translations.ErrorMessages.DESCRIPTION_BASED_ON_SUBJECT.getDefault())
                         }
