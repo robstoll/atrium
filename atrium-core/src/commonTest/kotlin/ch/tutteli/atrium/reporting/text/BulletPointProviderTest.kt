@@ -18,15 +18,8 @@ import kotlin.test.Test
 @ExperimentalComponentFactoryContainer
 class BulletPointProviderTest {
 
-    fun <T> expectWitNewBulletPoint(newBulletPoint: Pair<KClass<out BulletPointIdentifier>, String>, t: T) =
-        expect(t).withOptions {
-            withComponent(BulletPointProvider::class) { _ ->
-                object : BulletPointProvider {
-                    override fun getBulletPoints(): Map<KClass<out BulletPointIdentifier>, String> =
-                        mapOf(newBulletPoint)
-                }
-            }
-        }
+    @Test
+    fun trigger_run_gutter() = Unit
 
     @TestFactory
     fun specifyingAProviderAllowsToOverrideBulletPoints() = testFactory {
@@ -126,6 +119,13 @@ class BulletPointProviderTest {
         }
     }
 
-    @Test
-    fun trigger_run_gutter() = Unit
+    private fun <T> expectWitNewBulletPoint(newBulletPoint: Pair<KClass<out BulletPointIdentifier>, String>, t: T) =
+        expect(t).withOptions {
+            withComponent(BulletPointProvider::class) { _ ->
+                object : BulletPointProvider {
+                    override fun getBulletPoints(): Map<KClass<out BulletPointIdentifier>, String> =
+                        mapOf(newBulletPoint)
+                }
+            }
+        }
 }

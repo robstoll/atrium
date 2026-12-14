@@ -6,14 +6,12 @@ import ch.tutteli.atrium.logic._logic
 import ch.tutteli.atrium.logic.utils.expectLambda
 import ch.tutteli.atrium.specs.integration.ExpectationFunctionBaseTest
 import ch.tutteli.atrium.testfactories.TestFactory
+import kotlin.test.Test
 
-@Suppress("FunctionName")
 class DescriptiveWithBasedOnSubjectTest : ExpectationFunctionBaseTest() {
 
-    private fun addDescriptive(f: (Expect<Int>, Descriptive.HoldsOption) -> Assertion) =
-        expectLambda<Int> {
-            _logic.append(f(this, assertionBuilder.descriptive))
-        }
+    @Test
+    fun trigger_run_gutter() = Unit
 
     @TestFactory
     fun subjectLessTest() = subjectLessTestFactory(
@@ -73,4 +71,9 @@ class DescriptiveWithBasedOnSubjectTest : ExpectationFunctionBaseTest() {
                 .build()
         }
     )
+
+    private fun addDescriptive(f: (Expect<Int>, Descriptive.HoldsOption) -> Assertion) =
+        expectLambda<Int> {
+            _logic.append(f(this, assertionBuilder.descriptive))
+        }
 }
