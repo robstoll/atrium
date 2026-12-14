@@ -11,7 +11,7 @@ import kotlin.test.Test
 
 class AtriumErrorTest {
 
-    // regression for #303
+    /** regression for #303 */
     @Test
     fun creating_an_Atrium_error__cause_is_null() {
         val e = AtriumError.create(
