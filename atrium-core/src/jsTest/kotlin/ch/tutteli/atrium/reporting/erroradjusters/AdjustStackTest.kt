@@ -11,9 +11,29 @@ import ch.tutteli.atrium.creating.build
 import ch.tutteli.atrium.logic._logic
 import ch.tutteli.atrium.logic.creating.RootExpectBuilder
 import ch.tutteli.atrium.reporting.AtriumErrorAdjuster
+import ch.tutteli.atrium.reporting.erroradjusters.impl.RemoveRunnerFromAtriumErrorImpl
 import kotlin.test.Test
 
 class AdjustStackTest {
+
+    @Test
+    fun removeRunner_stopsAtKotestFramework() {
+        val applicationFrames = listOf(
+            "at slambda_ugrdsp.doResume(/home/robert/projects/atrium/samples/js/kotest/src/jsTest/kotlin/org/atriumlib/samples/kotest/SampleTest.kt:16)",
+            "at slambda_ugrdsp.invoke(kotlin/atrium-js-kotest-test.js:105)",
+            "at slambda.\$test(kotlin/atrium-js-kotest-test.js:140)"
+        )
+        val stackTrace = applicationFrames.asSequence() + sequenceOf(
+            "at slambda.doResume(/runner/work/kotest/kotest/kotest-framework/kotest-framework-engine/src/commonMain/kotlin/io/kotest/core/spec/style/scopes/StringSpecRootScope.kt:75)",
+            "at slambda.invoke(kotlin/kotest-kotest-framework-kotest-framework-engine.js:4699)",
+            "at kotest-kotest-framework-kotest-framework-engine.js:4746:16(kotlin/kotest-kotest-framework-kotest-framework-engine.js:4746)",
+            "at slambda.doResume(/runner/work/kotest/kotest/kotest-framework/kotest-framework-engine/src/commonMain/kotlin/io/kotest/engine/test/TestCaseExecutor.kt:118)",
+            "at slambda.invoke(kotlin/kotest-kotest-framework-kotest-framework-engine.js:23795)"
+        )
+
+        expect(RemoveRunnerFromAtriumErrorImpl().adjustStack(stackTrace).toList())
+            .toContainExactlyElementsOf(applicationFrames)
+    }
 
     @OptIn(ExperimentalWithOptions::class, ExperimentalComponentFactoryContainer::class)
     private fun <T> expectWithNoOpErrorAdjuster(subject: T) =
