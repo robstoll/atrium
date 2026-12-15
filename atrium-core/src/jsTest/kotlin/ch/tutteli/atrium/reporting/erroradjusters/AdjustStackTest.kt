@@ -11,9 +11,23 @@ import ch.tutteli.atrium.creating.build
 import ch.tutteli.atrium.logic._logic
 import ch.tutteli.atrium.logic.creating.RootExpectBuilder
 import ch.tutteli.atrium.reporting.AtriumErrorAdjuster
+import ch.tutteli.atrium.reporting.erroradjusters.impl.RemoveRunnerFromAtriumErrorImpl
 import kotlin.test.Test
 
 class AdjustStackTest {
+
+    @Test
+    fun removeRunner_stopsAtKotestFramework() {
+        val applicationFrame = "at application.test(SampleTest.kt:16)"
+        val stackTrace = sequenceOf(
+            applicationFrame,
+            "at runner.test(/runner/work/kotest/kotest/kotest-framework/src/TestCaseExecutor.kt:118)",
+            "at runner.invoke(kotest-kotest-framework-engine.js:23795)"
+        )
+
+        expect(RemoveRunnerFromAtriumErrorImpl().adjustStack(stackTrace).toList())
+            .toContainExactly(applicationFrame)
+    }
 
     @OptIn(ExperimentalWithOptions::class, ExperimentalComponentFactoryContainer::class)
     private fun <T> expectWithNoOpErrorAdjuster(subject: T) =
