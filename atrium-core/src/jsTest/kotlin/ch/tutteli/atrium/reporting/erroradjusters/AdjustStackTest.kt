@@ -18,15 +18,21 @@ class AdjustStackTest {
 
     @Test
     fun removeRunner_stopsAtKotestFramework() {
-        val applicationFrame = "at application.test(SampleTest.kt:16)"
-        val stackTrace = sequenceOf(
-            applicationFrame,
-            "at runner.test(/runner/work/kotest/kotest/kotest-framework/src/TestCaseExecutor.kt:118)",
-            "at runner.invoke(kotest-kotest-framework-engine.js:23795)"
+        val applicationFrames = listOf(
+            "at slambda_ugrdsp.doResume(/home/robert/projects/atrium/samples/js/kotest/src/jsTest/kotlin/org/atriumlib/samples/kotest/SampleTest.kt:16)",
+            "at slambda_ugrdsp.invoke(kotlin/atrium-js-kotest-test.js:105)",
+            "at slambda.\$test(kotlin/atrium-js-kotest-test.js:140)"
+        )
+        val stackTrace = applicationFrames.asSequence() + sequenceOf(
+            "at slambda.doResume(/runner/work/kotest/kotest/kotest-framework/kotest-framework-engine/src/commonMain/kotlin/io/kotest/core/spec/style/scopes/StringSpecRootScope.kt:75)",
+            "at slambda.invoke(kotlin/kotest-kotest-framework-kotest-framework-engine.js:4699)",
+            "at kotest-kotest-framework-kotest-framework-engine.js:4746:16(kotlin/kotest-kotest-framework-kotest-framework-engine.js:4746)",
+            "at slambda.doResume(/runner/work/kotest/kotest/kotest-framework/kotest-framework-engine/src/commonMain/kotlin/io/kotest/engine/test/TestCaseExecutor.kt:118)",
+            "at slambda.invoke(kotlin/kotest-kotest-framework-kotest-framework-engine.js:23795)"
         )
 
         expect(RemoveRunnerFromAtriumErrorImpl().adjustStack(stackTrace).toList())
-            .toContainExactly(applicationFrame)
+            .toContainExactlyElementsOf(applicationFrames)
     }
 
     @OptIn(ExperimentalWithOptions::class, ExperimentalComponentFactoryContainer::class)
