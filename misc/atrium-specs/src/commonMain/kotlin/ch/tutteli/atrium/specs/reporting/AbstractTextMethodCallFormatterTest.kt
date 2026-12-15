@@ -8,7 +8,7 @@ import org.spekframework.spek2.Spek
 import org.spekframework.spek2.style.specification.Suite
 
 @Suppress("UNUSED_PARAMETER")
-abstract class TextMethodCallFormatterSpec(
+abstract class AbstractTextMethodCallFormatterTest(
     testeeFactory: () -> MethodCallFormatter,
     describePrefix: String = "[Atrium] "
 ) : Spek({
