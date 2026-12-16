@@ -7,11 +7,7 @@ plugins {
 
 description = "Bom module of Atrium"
 
-javaPlatform {
-    allowDependencies()
-}
-
-val excludes = arrayOf(":atrium-bom", ":atrium-fluent-smoke-test", ":js-stubs", ":readme-examples")
+val excludes = setOf("atrium-bom", "atrium-fluent-smoke-test", "js-stubs", "readme-examples")
 
 dependencies {
     constraints {
@@ -23,8 +19,10 @@ dependencies {
     }
 }
 
-publishing {
-    publications.create<MavenPublication>("maven") {
-        from(project.components["javaPlatform"])
+ifIsPublishing {
+    publishing {
+        publications.create<MavenPublication>("maven") {
+            from(project.components["javaPlatform"])
+        }
     }
 }
