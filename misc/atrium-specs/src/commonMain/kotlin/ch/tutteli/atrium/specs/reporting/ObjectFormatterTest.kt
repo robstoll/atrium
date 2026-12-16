@@ -8,51 +8,38 @@ import ch.tutteli.atrium.reporting.Text
 import ch.tutteli.atrium.reporting.translating.StringBasedTranslatable
 import ch.tutteli.atrium.reporting.translating.Translatable
 import ch.tutteli.atrium.reporting.translating.Translator
-import ch.tutteli.atrium.specs.describeFunTemplate
-import io.mockk.every
-import io.mockk.mockk
-import org.spekframework.spek2.Spek
-import org.spekframework.spek2.style.specification.Suite
+import kotlin.test.Test
 
-abstract class ObjectFormatterSpec(
-    testeeFactory: (Translator) -> ObjectFormatter,
-    describePrefix: String = "[Atrium] "
-) : Spek({
+@Suppress("FunctionName")
+abstract class ObjectFormatterTest(
+    private val testeeFactory: (Translator) -> ObjectFormatter
+) {
 
-    fun describeFun(vararg funName: String, body: Suite.() -> Unit) =
-        describeFunTemplate(describePrefix, funName, body = body)
+    private val translatedText = "es gilt"
 
-    val translatedText = "es gilt"
-    val translator = mockk<Translator> {
-        every { translate(any()) } returns (translatedText)
+    // hand-written fake instead of mockk so that the tests also run on js
+    // (mockk is stubbed via js-stubs as mockk itself does not support js)
+    private val translator = object : Translator {
+        override fun translate(translatable: Translatable): String = translatedText
     }
-    val testee = testeeFactory(translator)
+    private val testee = testeeFactory(translator)
 
-    describeFun(testee::format.name) {
-
-        context("`null`") {
-            val i: Int? = null
-            val result = testee.format(i)
-            it("returns null") {
-                expect(result).toEqual("null")
-            }
-        }
-
-        context("a ${Text::class.simpleName}") {
-            val result = testee.format(Text("hello"))
-            it("returns the containing string") {
-                expect(result).toEqual("hello")
-            }
-        }
-
-        context("a ${Translatable::class.simpleName}") {
-            val result = testee.format(DummyTranslation.TRANSLATION_KEY)
-            it("returns the translated string") {
-                expect(result).toBeTheInstance(translatedText)
-            }
-        }
+    @Test
+    fun null__returns_null() {
+        val i: Int? = null
+        expect(testee.format(i)).toEqual("null")
     }
-})
+
+    @Test
+    fun a_Text__returns_the_containing_string() {
+        expect(testee.format(Text("hello"))).toEqual("hello")
+    }
+
+    @Test
+    fun a_Translatable__returns_the_translated_string() {
+        expect(testee.format(DummyTranslation.TRANSLATION_KEY)).toBeTheInstance(translatedText)
+    }
+}
 
 enum class DummyTranslation(override val value: String) : StringBasedTranslatable {
     TRANSLATION_KEY("dummy translation");
