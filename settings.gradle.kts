@@ -24,6 +24,7 @@ plugins {
     }
 }
 
+include("", "atrium-bom")
 
 listOf("fluent").forEach { apiName ->
     include("bundles/$apiName", "atrium-$apiName")
