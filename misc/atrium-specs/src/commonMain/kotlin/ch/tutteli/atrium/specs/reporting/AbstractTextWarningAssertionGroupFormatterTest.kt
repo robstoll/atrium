@@ -7,13 +7,12 @@ import ch.tutteli.atrium.reporting.AssertionFormatter
 import ch.tutteli.atrium.reporting.AssertionFormatterController
 import kotlin.reflect.KClass
 
-abstract class TextWarningAssertionGroupFormatterSpec(
-    testeeFactory: (Map<KClass<out BulletPointIdentifier>, String>, AssertionFormatterController) -> AssertionFormatter,
-    describePrefix: String = "[Atrium] "
-) : TextExplanatoryBasedAssertionGroupFormatterSpec<WarningAssertionGroupType>(
+@Suppress("FunctionName")
+abstract class AbstractTextWarningAssertionGroupFormatterTest(
+    testeeFactory: (Map<KClass<out BulletPointIdentifier>, String>, AssertionFormatterController) -> AssertionFormatter
+) : TextExplanatoryBasedAssertionGroupFormatterTest<WarningAssertionGroupType>(
     testeeFactory,
     WarningAssertionGroupType::class,
     WarningAssertionGroupType,
-    { assertionBuilder.explanatoryGroup.withWarningType.withAssertions(it).build() },
-    describePrefix
+    { assertionBuilder.explanatoryGroup.withWarningType.withAssertions(it).build() }
 )

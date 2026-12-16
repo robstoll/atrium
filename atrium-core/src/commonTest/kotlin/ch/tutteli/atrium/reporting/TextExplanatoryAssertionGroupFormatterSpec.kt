@@ -8,35 +8,15 @@ import ch.tutteli.atrium.reporting.translating.Translator
 import org.spekframework.spek2.Spek
 import kotlin.reflect.KClass
 
+// keeps the suites which are not migrated yet (see #2314 for the migrated TextExplanatory based suites,
+// they now live in TextExplanatoryAssertionGroupFormatterTest and its sibling test classes)
 class TextExplanatoryAssertionGroupFormatterSpec : Spek({
 
-    include(AtriumsTextExplanatoryAssertionFormatterSpec)
-    include(AtriumsTextWarningAssertionFormatterSpec)
-    include(AtriumsTextInformationAssertionFormatterSpec)
+    include(AtriumsEmptyNameAndSubjectAssertionGroupFormatterSpec)
     include(AtriumsSingleAssertionGroupTypeFormatterSpec)
     include(AtriumsAssertionFormatterSpec)
 
 }) {
-    object AtriumsTextExplanatoryAssertionFormatterSpec :
-        ch.tutteli.atrium.specs.reporting.TextExplanatoryAssertionGroupFormatterSpec(
-            factory(), "[Atrium's TextExplanatory...Spec] "
-        )
-
-    object AtriumsTextWarningAssertionFormatterSpec :
-        ch.tutteli.atrium.specs.reporting.TextWarningAssertionGroupFormatterSpec(
-            factory(), "[Atrium's TextWarning...Spec] "
-        )
-
-    object AtriumsTextInformationWithIndentAssertionFormatterSpec :
-        ch.tutteli.atrium.specs.reporting.TextInformationAssertionGroupFormatterSpec(
-            factory(), withIndent = true, describePrefix = "[Atrium's TextInformation...Spec] "
-        )
-
-    object AtriumsTextInformationAssertionFormatterSpec :
-        ch.tutteli.atrium.specs.reporting.TextInformationAssertionGroupFormatterSpec(
-            factory(), withIndent = false, describePrefix =  "[Atrium's TextInformation...Spec] "
-        )
-
     object AtriumsEmptyNameAndSubjectAssertionGroupFormatterSpec :
         ch.tutteli.atrium.specs.reporting.EmptyNameAndSubjectAssertionGroupFormatterSpec<ExplanatoryAssertionGroupType>(
             factoryWithoutBulletPoint(),

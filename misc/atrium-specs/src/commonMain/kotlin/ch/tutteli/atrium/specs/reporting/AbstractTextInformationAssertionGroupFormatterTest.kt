@@ -7,15 +7,14 @@ import ch.tutteli.atrium.reporting.AssertionFormatter
 import ch.tutteli.atrium.reporting.AssertionFormatterController
 import kotlin.reflect.KClass
 
-abstract class TextInformationAssertionGroupFormatterSpec(
+@Suppress("FunctionName")
+abstract class AbstractTextInformationAssertionGroupFormatterTest(
     testeeFactory: (Map<KClass<out BulletPointIdentifier>, String>, AssertionFormatterController) -> AssertionFormatter,
-    withIndent: Boolean,
-    describePrefix: String = "[Atrium] "
-) : TextExplanatoryBasedAssertionGroupFormatterSpec<InformationAssertionGroupType>(
+    private val withIndent: Boolean
+) : TextExplanatoryBasedAssertionGroupFormatterTest<InformationAssertionGroupType>(
     testeeFactory,
     InformationAssertionGroupType::class,
     InformationAssertionGroupType(withIndent),
     { assertionBuilder.explanatoryGroup.withInformationType(withIndent).withAssertions(it).build() },
-    describePrefix,
     withIndent
 )
