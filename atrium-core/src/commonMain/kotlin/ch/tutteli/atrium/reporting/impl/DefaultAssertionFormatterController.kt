@@ -49,13 +49,21 @@ class DefaultAssertionFormatterController : AssertionFormatterController {
         ) { childParameterObject, formatAssertionInGroup ->
             assertionGroup.assertions
                 .filter { !noNeedToFormat(it, childParameterObject) }
-                .forEach { formatChild(it, formatAssertionInGroup) }
+                .forEach { formatChild(it, childParameterObject, formatAssertionInGroup) }
         }
     }
 
-    private fun formatChild(it: Assertion, formatAssertionInGroup: (Assertion) -> Unit) {
+    private fun formatChild(
+        it: Assertion,
+        parameterObject: AssertionFormatterParameterObject,
+        formatAssertionInGroup: (Assertion) -> Unit
+    ) {
         if (it is AssertionGroup && it.type is InvisibleAssertionGroupType) {
-            it.assertions.forEach { formatChild(it, formatAssertionInGroup) }
+            // an invisible group is transparent regarding the formatting but not regarding filtering;
+            // if it holds, its children hold as well and shall not be formatted -- otherwise an explanatory
+            // group would be formatted because it is exempt from filtering (see noNeedToFormat)
+            if (noNeedToFormat(it, parameterObject)) return
+            it.assertions.forEach { formatChild(it, parameterObject, formatAssertionInGroup) }
         } else {
             formatAssertionInGroup(it)
         }
