@@ -1,5 +1,6 @@
 package ch.tutteli.atrium.specs.reporting
 
+import ch.tutteli.atrium.api.fluent.en_GB.notToContain
 import ch.tutteli.atrium.api.fluent.en_GB.toBeEmpty
 import ch.tutteli.atrium.api.fluent.en_GB.toContain
 import ch.tutteli.atrium.api.verbs.internal.expect
@@ -9,16 +10,19 @@ import ch.tutteli.atrium.assertions.AssertionGroup
 import ch.tutteli.atrium.assertions.DescriptiveAssertion
 import ch.tutteli.atrium.assertions.RootAssertionGroupType
 import ch.tutteli.atrium.assertions.builders.assertionBuilder
+import ch.tutteli.atrium.assertions.builders.invisibleGroup
 import ch.tutteli.atrium.assertions.builders.root
 import ch.tutteli.atrium.reporting.AssertionFormatter
 import ch.tutteli.atrium.reporting.AssertionFormatterController
 import ch.tutteli.atrium.reporting.AssertionFormatterFacade
 import ch.tutteli.atrium.reporting.Reporter
+import ch.tutteli.atrium.reporting.Text
 import ch.tutteli.atrium.reporting.impl.AssertionFormatterControllerBasedFacade
 import ch.tutteli.atrium.reporting.impl.DefaultAssertionFormatterController
 import ch.tutteli.atrium.reporting.text.TextAssertionPairFormatter
 import ch.tutteli.atrium.reporting.text.impl.DefaultTextObjectFormatter
 import ch.tutteli.atrium.reporting.text.impl.TextFallbackAssertionFormatter
+import ch.tutteli.atrium.reporting.translating.Untranslatable
 import ch.tutteli.atrium.reporting.translating.UsingDefaultTranslator
 import ch.tutteli.atrium.specs.AssertionVerb
 import ch.tutteli.atrium.testfactories.TestFactory
@@ -87,6 +91,45 @@ abstract class AbstractOnlyFailureReporterTest(
                     testee.format(assertion, sb)
                     expect(sb).toBeEmpty()
                 }
+            }
+
+            it("does not append the explanatory group of a holding invisible group which has a failing sibling") {
+                // resembles the structure `because` creates (invisible group with a holding assertion and an
+                // explanatory group) nested in another invisible group together with a failing sibling,
+                // i.e. the structure a failing expect-block produces
+                val explanatoryGroup = assertionBuilder.explanatoryGroup
+                    .withInformationType(withIndent = false)
+                    .withAssertion(
+                        assertionBuilder.descriptive
+                            .failing
+                            .withDescriptionAndRepresentation(Untranslatable("because"), Text("should not show up"))
+                            .build()
+                    )
+                    .build()
+                val holdingInvisibleGroup = assertionBuilder.invisibleGroup
+                    .withAssertions(
+                        assertionBuilder.descriptive
+                            .holding
+                            .withDescriptionAndRepresentation(TO_EQUAL, 1)
+                            .build(),
+                        explanatoryGroup
+                    )
+                    .build()
+                val failingSibling = assertionBuilder.descriptive
+                    .failing
+                    .withDescriptionAndRepresentation(TO_EQUAL, 2)
+                    .build()
+                val outerInvisibleGroup = assertionBuilder.invisibleGroup
+                    .withAssertions(holdingInvisibleGroup, failingSibling)
+                    .build()
+                val root = assertionBuilder.root
+                    .withDescriptionAndRepresentation(AssertionVerb.VERB, 1)
+                    .withAssertions(listOf(outerInvisibleGroup))
+                    .build()
+
+                testee.format(root, sb)
+                expect(sb).toContain("to equal: 2")
+                expect(sb).notToContain("should not show up")
             }
 
             describe("dependencies") {
