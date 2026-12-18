@@ -17,8 +17,6 @@ abstract class ObjectFormatterTest(
 
     private val translatedText = "es gilt"
 
-    // hand-written fake instead of mockk so that the tests also run on js
-    // (mockk is stubbed via js-stubs as mockk itself does not support js)
     private val translator = object : Translator {
         override fun translate(translatable: Translatable): String = translatedText
     }

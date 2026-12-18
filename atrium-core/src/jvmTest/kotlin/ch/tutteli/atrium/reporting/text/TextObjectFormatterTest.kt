@@ -202,9 +202,6 @@ class TextObjectFormatterTest : ObjectFormatterTest(::DefaultTextObjectFormatter
                 + "(${anonymous::class.java.name} <${System.identityHashCode(anonymous)}>)"
         )
     }
-
-    @Test
-    fun trigger_run_gutter() = Unit
 }
 
 private enum class Color {
