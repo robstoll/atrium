@@ -7,9 +7,10 @@ import ch.tutteli.atrium.core.polyfills.objClass
 import ch.tutteli.atrium.core.polyfills.objInterface
 import ch.tutteli.atrium.reporting.text.impl.DefaultTextObjectFormatter
 import ch.tutteli.atrium.reporting.translating.UsingDefaultTranslator
+import ch.tutteli.atrium.specs.reporting.ObjectFormatterTest
 import kotlin.test.Test
 
-class TextObjectFormatterTest {
+class TextObjectFormatterTest : ObjectFormatterTest(::DefaultTextObjectFormatter) {
     val testee = DefaultTextObjectFormatter(UsingDefaultTranslator())
 
     @Test
