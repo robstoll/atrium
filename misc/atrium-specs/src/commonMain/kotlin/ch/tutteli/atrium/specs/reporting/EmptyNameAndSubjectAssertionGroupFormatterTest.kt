@@ -3,6 +3,7 @@ package ch.tutteli.atrium.specs.reporting
 import ch.tutteli.atrium.api.fluent.en_GB.notToContain
 import ch.tutteli.atrium.api.fluent.en_GB.toContain
 import ch.tutteli.atrium.api.verbs.internal.expect
+import ch.tutteli.atrium.api.verbs.internal.testFactory
 import ch.tutteli.atrium.assertions.AssertionGroup
 import ch.tutteli.atrium.assertions.AssertionGroupType
 import ch.tutteli.atrium.assertions.builders.assertionBuilder
@@ -11,59 +12,53 @@ import ch.tutteli.atrium.reporting.AssertionFormatterController
 import ch.tutteli.atrium.reporting.AssertionFormatterParameterObject
 import ch.tutteli.atrium.reporting.impl.DefaultAssertionFormatterController
 import ch.tutteli.atrium.reporting.translating.StringBasedTranslatable
-import ch.tutteli.atrium.specs.describeFunTemplate
-import org.spekframework.spek2.Spek
-import org.spekframework.spek2.style.specification.Suite
+import ch.tutteli.atrium.testfactories.TestFactory
 import kotlin.reflect.KClass
 
-abstract class EmptyNameAndSubjectAssertionGroupFormatterSpec<T : AssertionGroupType>(
+@Suppress("FunctionName")
+abstract class EmptyNameAndSubjectAssertionGroupFormatterTest<T : AssertionGroupType>(
     testeeFactory: (AssertionFormatterController) -> AssertionFormatter,
-    assertionGroupClass: KClass<T>,
-    assertionGroupType: T,
-    anonymousAssertionGroupType: T,
-    describePrefix: String = "[Atrium] "
-) : Spek({
+    private val assertionGroupClass: KClass<T>,
+    private val assertionGroupType: T,
+    private val anonymousAssertionGroupType: T
+) {
 
-    fun describeFun(vararg funName: String, body: Suite.() -> Unit) =
-        describeFunTemplate(describePrefix, funName, body = body)
+    private val testee = testeeFactory(DefaultAssertionFormatterController())
 
-    val testee = testeeFactory(DefaultAssertionFormatterController())
+    private val testString = "bla blu"
+    private val testSubject = "testSubject"
 
-    var sb = StringBuilder()
-    afterEachTest {
-        sb = StringBuilder()
-    }
-
-    val testString = "bla blu"
-    val testSubject = "testSubject"
-    describeFun(AssertionFormatter::formatGroup.name) {
-
-        context("has ${AssertionGroup::description.name} and ${AssertionGroup::representation.name}") {
-            mapOf(
-                "object: ${assertionGroupClass.simpleName}" to anonymousAssertionGroupType,
-                "${assertionGroupType::class.simpleName}" to assertionGroupType
-            ).forEach { (typeRepresentation, type) ->
-                context("formatting an ${AssertionGroup::class.simpleName} of type $typeRepresentation") {
-                    it("does not include ${AssertionGroup::description.name} nor ${AssertionGroup::representation.name}") {
-                        val assertionGroup = assertionBuilder.customType(type)
-                            .withDescriptionAndRepresentation(TestDescription.TEST_NAME, testSubject)
-                            .withAssertions(emptyList())
-                            .build()
-                        val parameterObject = AssertionFormatterParameterObject.new(
-                            sb,
-                            alwaysTrueAssertionFilter
-                        )
-                        testee.formatGroup(assertionGroup, parameterObject) { _, _ -> sb.append(testString) }
-                        expect(sb.toString())
-                            .notToContain(TestDescription.TEST_NAME.getDefault())
-                            .notToContain(testSubject)
-                            .toContain(testString)
+    @TestFactory
+    fun formatGroup() = testFactory {
+        describe("fun `${AssertionFormatter::formatGroup.name}`") {
+            describe("has ${AssertionGroup::description.name} and ${AssertionGroup::representation.name}") {
+                mapOf(
+                    "object: ${assertionGroupClass.simpleName}" to anonymousAssertionGroupType,
+                    "${assertionGroupType::class.simpleName}" to assertionGroupType
+                ).forEach { (typeRepresentation, type) ->
+                    describe("formatting an ${AssertionGroup::class.simpleName} of type $typeRepresentation") {
+                        it("does not include ${AssertionGroup::description.name} nor ${AssertionGroup::representation.name}") {
+                            val sb = StringBuilder()
+                            val assertionGroup = assertionBuilder.customType(type)
+                                .withDescriptionAndRepresentation(TestDescription.TEST_NAME, testSubject)
+                                .withAssertions(emptyList())
+                                .build()
+                            val parameterObject = AssertionFormatterParameterObject.new(
+                                sb,
+                                alwaysTrueAssertionFilter
+                            )
+                            testee.formatGroup(assertionGroup, parameterObject) { _, _ -> sb.append(testString) }
+                            expect(sb.toString())
+                                .notToContain(TestDescription.TEST_NAME.getDefault())
+                                .notToContain(testSubject)
+                                .toContain(testString)
+                        }
                     }
                 }
             }
         }
     }
-}) {
+
     enum class TestDescription(override val value: String) : StringBasedTranslatable {
         TEST_NAME("testName"),
     }
