@@ -37,7 +37,6 @@ class SmokeTest {
     fun expectWithinExpect() {
         expect {
             expect(1) {
-                @Suppress("DEPRECATION")
                 expect(2).toEqual(1)
             }
         }.toThrow<AssertionError> {

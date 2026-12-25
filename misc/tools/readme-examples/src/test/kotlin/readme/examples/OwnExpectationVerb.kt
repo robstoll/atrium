@@ -22,7 +22,7 @@ import readme.examples.expect as expectWithNewLine
 /**
  * See [ReadmeTest] on how these tests are written into README.md
  */
-class OwnExpectationVerb: ReadmeTest {
+class OwnExpectationVerb : ReadmeTest {
     @Test
     fun `code-own-expectation-verb`() {
         //snippet-own-expectation-verb-import-insert
@@ -33,7 +33,7 @@ class OwnExpectationVerb: ReadmeTest {
     @OptIn(ExperimentalWithOptions::class, ExperimentalComponentFactoryContainer::class)
     fun <T> expect(subject: T): Expect<T> =
         expectWithNewLine(subject).withOptions {
-            withComponent(ObjectFormatter::class) { c -> ReadmeObjectFormatter(c.build()) }
+            withComponent(ObjectFormatter::class) { ReadmeObjectFormatter() }
         }
 
     @Test
@@ -49,7 +49,7 @@ fun <T> expect(subject: T): RootExpect<T> =
         .withVerb("expected the subject")
         .withOptions {
             withComponent(TextAssertionPairFormatter::class) { c ->
-                TextAssertionPairFormatter.newNextLine(c.build(), c.build())
+                TextAssertionPairFormatter.newNextLine(c.build())
             }
         }
         .build()

@@ -1,13 +1,13 @@
 package ch.tutteli.atrium.reporting.text.impl
 
 import ch.tutteli.atrium.core.polyfills.fullName
-import ch.tutteli.atrium.reporting.*
+import ch.tutteli.atrium.reporting.LazyRepresentation
+import ch.tutteli.atrium.reporting.Text
 import ch.tutteli.atrium.reporting.text.TextObjectFormatter
 import ch.tutteli.atrium.reporting.translating.Translatable
-import ch.tutteli.atrium.reporting.translating.Translator
 import kotlin.reflect.KClass
 
-expect class DefaultTextObjectFormatter(translator: Translator) : TextObjectFormatter {
+expect class DefaultTextObjectFormatter() : TextObjectFormatter {
     override fun format(value: Any?): String
 }
 
@@ -17,9 +17,7 @@ expect class DefaultTextObjectFormatter(translator: Translator) : TextObjectForm
  * It cannot format Java's `Class`, this has to be done in the JVM module. Moreover, it requires a platform specific
  * implementation of [identityHash] and [format] a [KClass].
  */
-abstract class TextObjectFormatterCommon(
-    private val translator: Translator
-) : TextObjectFormatter {
+abstract class TextObjectFormatterCommon : TextObjectFormatter {
 
     /**
      * Returns a formatted version of the given [value].
@@ -50,7 +48,7 @@ abstract class TextObjectFormatterCommon(
         is String -> format(value)
         is CharSequence -> format(value)
         is Text -> limitRepresentation(value.string)
-        is Translatable -> limitRepresentation(translator.translate(value))
+        is Translatable -> limitRepresentation(value.getDefault())
         is KClass<*> -> format(value)
         is Enum<*> -> format(value)
         is Throwable -> format(value)

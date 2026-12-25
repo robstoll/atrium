@@ -12,19 +12,16 @@ import ch.tutteli.atrium.reporting.impl.DefaultAssertionFormatterController
 import ch.tutteli.atrium.reporting.text.TextAssertionPairFormatter
 import ch.tutteli.atrium.reporting.text.impl.TextFallbackAssertionFormatter
 import ch.tutteli.atrium.reporting.text.impl.TextFeatureAssertionGroupFormatter
-import ch.tutteli.atrium.reporting.translating.Translator
+import ch.tutteli.atrium.reporting.translating.StringBasedTranslatable
 import ch.tutteli.atrium.reporting.translating.Untranslatable
-import ch.tutteli.atrium.reporting.translating.UsingDefaultTranslator
 import ch.tutteli.atrium.specs.AssertionVerb
 import ch.tutteli.atrium.specs.describeFunTemplate
 import ch.tutteli.atrium.specs.lineSeparator
-import ch.tutteli.atrium.specs.reporting.translating.TranslatorIntSpec
 import org.spekframework.spek2.style.specification.Suite
 import kotlin.reflect.KClass
 
-@OptIn(ExperimentalComponentFactoryContainer::class)
 abstract class TextListBasedAssertionGroupFormatterSpec<T : AssertionGroupType>(
-    testeeFactory: (Map<KClass<out BulletPointIdentifier>, String>, AssertionFormatterController, ObjectFormatter, Translator) -> AssertionFormatter,
+    testeeFactory: (Map<KClass<out BulletPointIdentifier>, String>, AssertionFormatterController, ObjectFormatter) -> AssertionFormatter,
     assertionGroupClass: Class<T>,
     assertionGroupType: T,
     anonymousAssertionGroupType: T,
@@ -39,15 +36,12 @@ abstract class TextListBasedAssertionGroupFormatterSpec<T : AssertionGroupType>(
         assertionBuilder.descriptive.holding.withDescriptionAndRepresentation(AssertionVerb.EXPECT_THROWN, 2).build()
     )
     val listAssertionGroup = assertionBuilder.customType(anonymousAssertionGroupType)
-        .withDescriptionAndRepresentation(TranslatorIntSpec.TestTranslatable.PLACEHOLDER, 2)
+        .withDescriptionAndRepresentation(TestTranslatable.PLACEHOLDER, 2)
         .withAssertions(assertions)
         .build()
 
     describeFun(AssertionFormatter::canFormat.name) {
-        val testee = testeeFactory(
-            bulletPoints, DefaultAssertionFormatterController(),
-            ToStringObjectFormatter, UsingDefaultTranslator()
-        )
+        val testee = testeeFactory(bulletPoints, DefaultAssertionFormatterController(), ToStringObjectFormatter)
         it("returns true for an ${AssertionGroup::class.simpleName} with type object: ${assertionGroupClass.simpleName}") {
             val result = testee.canFormat(
                 assertionBuilder.customType(anonymousAssertionGroupType)
@@ -75,13 +69,9 @@ abstract class TextListBasedAssertionGroupFormatterSpec<T : AssertionGroupType>(
                     FeatureAssertionGroupType::class to "$bulletPoint "
                 )
                 val facade = createFacade()
-                val sameLineTextAssertionPairFormatter =
-                    TextAssertionPairFormatter.newSameLine(ToStringObjectFormatter, UsingDefaultTranslator())
+                val sameLineTextAssertionPairFormatter = TextAssertionPairFormatter.newSameLine(ToStringObjectFormatter)
                 facade.register {
-                    testeeFactory(
-                        bulletPoints, it,
-                        ToStringObjectFormatter, UsingDefaultTranslator()
-                    )
+                    testeeFactory(bulletPoints, it, ToStringObjectFormatter)
                 }
                 facade.register {
                     TextFeatureAssertionGroupFormatter(bulletPoints, it, sameLineTextAssertionPairFormatter)
@@ -105,9 +95,9 @@ abstract class TextListBasedAssertionGroupFormatterSpec<T : AssertionGroupType>(
                             )
                             expect(sb.toString()).toEqual(
                                 lineSeparator
-                                        + "placeholder %s: 2$lineSeparator"
-                                        + "$listBulletPoint ${AssertionVerb.EXPECT.getDefault()}: 1$lineSeparator"
-                                        + "$listBulletPoint ${AssertionVerb.EXPECT_THROWN.getDefault()}: 2"
+                                    + "placeholder %s: 2$lineSeparator"
+                                    + "$listBulletPoint ${AssertionVerb.EXPECT.getDefault()}: 1$lineSeparator"
+                                    + "$listBulletPoint ${AssertionVerb.EXPECT_THROWN.getDefault()}: 2"
                             )
                         }
                     }
@@ -212,4 +202,10 @@ abstract class TextListBasedAssertionGroupFormatterSpec<T : AssertionGroupType>(
             }
         }
     }
-})
+}){
+    enum class TestTranslatable(override val value: String) : StringBasedTranslatable {
+        DATE_KNOWN("%tD is a %tA"),
+        DATE_UNKNOWN("only %tA"),
+        PLACEHOLDER("placeholder %s")
+    }
+}

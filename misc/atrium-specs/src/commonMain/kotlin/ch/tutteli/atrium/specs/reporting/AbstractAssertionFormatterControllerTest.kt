@@ -16,7 +16,6 @@ import ch.tutteli.atrium.reporting.text.impl.TextFallbackAssertionFormatter
 import ch.tutteli.atrium.reporting.text.impl.TextListAssertionGroupFormatter
 import ch.tutteli.atrium.reporting.text.impl.TextSummaryAssertionGroupFormatter
 import ch.tutteli.atrium.reporting.translating.Untranslatable
-import ch.tutteli.atrium.reporting.translating.UsingDefaultTranslator
 import ch.tutteli.atrium.specs.AssertionVerb
 import ch.tutteli.atrium.specs.lineSeparator
 import ch.tutteli.atrium.testfactories.TestFactory
@@ -48,7 +47,7 @@ abstract class AbstractAssertionFormatterControllerTest(
     init {
         testee.register(TextExplanatoryAssertionGroupFormatter(bulletPoints, testee))
         val sameLineTextAssertionPairFormatter =
-            TextAssertionPairFormatter.newSameLine(ToStringObjectFormatter, UsingDefaultTranslator())
+            TextAssertionPairFormatter.newSameLine(ToStringObjectFormatter)
         testee.register(
             TextListAssertionGroupFormatter(
                 bulletPoints,

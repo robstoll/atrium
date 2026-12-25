@@ -4,13 +4,12 @@ import ch.tutteli.atrium.api.fluent.en_GB.toEqual
 import ch.tutteli.atrium.api.verbs.internal.expect
 import ch.tutteli.atrium.reporting.text.impl.DefaultTextObjectFormatter
 import ch.tutteli.atrium.reporting.text.impl.TextObjectFormatterCommon.Companion.INDENT
-import ch.tutteli.atrium.reporting.translating.UsingDefaultTranslator
 import ch.tutteli.atrium.specs.reporting.ObjectFormatterTest
 import kotlin.test.Test
 
 class TextObjectFormatterTest : ObjectFormatterTest(::DefaultTextObjectFormatter) {
 
-    val testee = DefaultTextObjectFormatter(UsingDefaultTranslator())
+    val testee = DefaultTextObjectFormatter()
 
     @Test
     fun a_Char__returns_the_Char_in_apostrophes() {

@@ -2643,7 +2643,7 @@ fun <T> expect(subject: T): RootExpect<T> =
         .withVerb("expected the subject")
         .withOptions {
             withComponent(TextAssertionPairFormatter::class) { c ->
-                TextAssertionPairFormatter.newNextLine(c.build(), c.build())
+                TextAssertionPairFormatter.newNextLine(c.build())
             }
         }
         .build()

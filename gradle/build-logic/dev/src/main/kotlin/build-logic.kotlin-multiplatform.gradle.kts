@@ -94,6 +94,17 @@ if (name != "atrium-fluent") {
             }
         }
     }
+}else{
+    kotlin {
+        jvm {
+            // for module-info.java and Java sources in test
+            testRuns["test"].executionTask.configure {
+                useJUnitPlatform {
+                    includeEngines("junit-jupiter")
+                }
+            }
+        }
+    }
 }
 
 

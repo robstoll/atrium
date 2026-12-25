@@ -739,8 +739,6 @@ public final class ch/tutteli/atrium/creating/ErrorMessages : java/lang/Enum, ch
 	public static final field FORGOT_DO_DEFINE_EXPECTATION Lch/tutteli/atrium/creating/ErrorMessages;
 	public static final field HINT_AT_LEAST_ONE_EXPECTATION_DEFINED Lch/tutteli/atrium/creating/ErrorMessages;
 	public fun getDefault ()Ljava/lang/String;
-	public fun getId ()Ljava/lang/String;
-	public synthetic fun getName ()Ljava/lang/String;
 	public fun getValue ()Ljava/lang/String;
 	public static fun valueOf (Ljava/lang/String;)Lch/tutteli/atrium/creating/ErrorMessages;
 	public static fun values ()[Lch/tutteli/atrium/creating/ErrorMessages;
@@ -1064,8 +1062,8 @@ public abstract interface class ch/tutteli/atrium/reporting/text/TextAssertionPa
 }
 
 public final class ch/tutteli/atrium/reporting/text/TextAssertionPairFormatter$Companion {
-	public final fun newNextLine (Lch/tutteli/atrium/reporting/ObjectFormatter;Lch/tutteli/atrium/reporting/translating/Translator;)Lch/tutteli/atrium/reporting/text/TextAssertionPairFormatter;
-	public final fun newSameLine (Lch/tutteli/atrium/reporting/ObjectFormatter;Lch/tutteli/atrium/reporting/translating/Translator;)Lch/tutteli/atrium/reporting/text/TextAssertionPairFormatter;
+	public final fun newNextLine (Lch/tutteli/atrium/reporting/ObjectFormatter;)Lch/tutteli/atrium/reporting/text/TextAssertionPairFormatter;
+	public final fun newSameLine (Lch/tutteli/atrium/reporting/ObjectFormatter;)Lch/tutteli/atrium/reporting/text/TextAssertionPairFormatter;
 }
 
 public abstract interface class ch/tutteli/atrium/reporting/text/TextMethodCallFormatter : ch/tutteli/atrium/reporting/MethodCallFormatter {
@@ -1080,7 +1078,7 @@ public final class ch/tutteli/atrium/reporting/text/UsingDefaultBulletPoints : c
 }
 
 public abstract class ch/tutteli/atrium/reporting/text/impl/AbstractTextObjectFormatter : ch/tutteli/atrium/reporting/text/impl/TextObjectFormatterCommon {
-	public fun <init> (Lch/tutteli/atrium/reporting/translating/Translator;)V
+	public fun <init> ()V
 	public final fun format (Ljava/lang/Object;)Ljava/lang/String;
 	protected final fun format (Lkotlin/reflect/KClass;)Ljava/lang/String;
 	protected fun identityHash (Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/String;
@@ -1093,7 +1091,7 @@ public final class ch/tutteli/atrium/reporting/text/impl/DefaultTextMethodCallFo
 }
 
 public final class ch/tutteli/atrium/reporting/text/impl/DefaultTextObjectFormatter : ch/tutteli/atrium/reporting/text/impl/AbstractTextObjectFormatter, ch/tutteli/atrium/reporting/text/TextObjectFormatter {
-	public fun <init> (Lch/tutteli/atrium/reporting/translating/Translator;)V
+	public fun <init> ()V
 }
 
 public abstract class ch/tutteli/atrium/reporting/text/impl/NoSpecialChildFormattingSingleAssertionGroupTypeFormatter : ch/tutteli/atrium/reporting/text/impl/SingleAssertionGroupTypeFormatter {
@@ -1151,14 +1149,14 @@ public abstract class ch/tutteli/atrium/reporting/text/impl/TextListBasedAsserti
 }
 
 public final class ch/tutteli/atrium/reporting/text/impl/TextNextLineAssertionPairFormatter : ch/tutteli/atrium/reporting/AssertionPairFormatter, ch/tutteli/atrium/reporting/text/TextAssertionPairFormatter {
-	public fun <init> (Lch/tutteli/atrium/reporting/ObjectFormatter;Lch/tutteli/atrium/reporting/translating/Translator;)V
+	public fun <init> (Lch/tutteli/atrium/reporting/ObjectFormatter;)V
 	public fun format (Lch/tutteli/atrium/reporting/AssertionFormatterParameterObject;Lch/tutteli/atrium/reporting/translating/Translatable;Ljava/lang/Object;)V
 	public fun formatGroupHeader (Lch/tutteli/atrium/reporting/AssertionFormatterParameterObject;Lch/tutteli/atrium/assertions/AssertionGroup;Lch/tutteli/atrium/reporting/AssertionFormatterParameterObject;)V
 }
 
 public abstract class ch/tutteli/atrium/reporting/text/impl/TextObjectFormatterCommon : ch/tutteli/atrium/reporting/text/TextObjectFormatter {
 	public static final field Companion Lch/tutteli/atrium/reporting/text/impl/TextObjectFormatterCommon$Companion;
-	public fun <init> (Lch/tutteli/atrium/reporting/translating/Translator;)V
+	public fun <init> ()V
 	public fun format (Ljava/lang/Object;)Ljava/lang/String;
 	protected abstract fun format (Lkotlin/reflect/KClass;)Ljava/lang/String;
 	protected abstract fun identityHash (Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/String;
@@ -1174,21 +1172,13 @@ public final class ch/tutteli/atrium/reporting/text/impl/TextPrefixBasedAssertio
 }
 
 public final class ch/tutteli/atrium/reporting/text/impl/TextSameLineAssertionPairFormatter : ch/tutteli/atrium/reporting/AssertionPairFormatter, ch/tutteli/atrium/reporting/text/TextAssertionPairFormatter {
-	public fun <init> (Lch/tutteli/atrium/reporting/ObjectFormatter;Lch/tutteli/atrium/reporting/translating/Translator;)V
+	public fun <init> (Lch/tutteli/atrium/reporting/ObjectFormatter;)V
 	public fun format (Lch/tutteli/atrium/reporting/AssertionFormatterParameterObject;Lch/tutteli/atrium/reporting/translating/Translatable;Ljava/lang/Object;)V
 	public fun formatGroupHeader (Lch/tutteli/atrium/reporting/AssertionFormatterParameterObject;Lch/tutteli/atrium/assertions/AssertionGroup;Lch/tutteli/atrium/reporting/AssertionFormatterParameterObject;)V
 }
 
 public final class ch/tutteli/atrium/reporting/text/impl/TextSummaryAssertionGroupFormatter : ch/tutteli/atrium/reporting/text/impl/SingleAssertionGroupTypeFormatter, ch/tutteli/atrium/reporting/text/TextAssertionFormatter {
 	public fun <init> (Ljava/util/Map;Lch/tutteli/atrium/reporting/AssertionFormatterController;Lch/tutteli/atrium/reporting/AssertionPairFormatter;)V
-}
-
-public abstract class ch/tutteli/atrium/reporting/translating/ArgumentsSupportingTranslator : ch/tutteli/atrium/reporting/translating/Translator {
-	public fun <init> (Lch/tutteli/atrium/reporting/translating/Locale;Ljava/util/List;)V
-	protected final fun getFallbackLocales ()Ljava/util/List;
-	protected final fun getPrimaryLocale ()Lch/tutteli/atrium/reporting/translating/Locale;
-	public final fun translate (Lch/tutteli/atrium/reporting/translating/Translatable;)Ljava/lang/String;
-	protected abstract fun translateWithoutArgs (Lch/tutteli/atrium/reporting/translating/Translatable;)Ljava/lang/String;
 }
 
 public final class ch/tutteli/atrium/reporting/translating/Locale {
@@ -1215,29 +1205,9 @@ public final class ch/tutteli/atrium/reporting/translating/LocaleKt {
 	public static final fun toJavaLocale (Lch/tutteli/atrium/reporting/translating/Locale;)Ljava/util/Locale;
 }
 
-public abstract interface class ch/tutteli/atrium/reporting/translating/LocaleOrderDecider {
-	public abstract fun determineOrder (Lch/tutteli/atrium/reporting/translating/Locale;Ljava/util/List;)Lkotlin/sequences/Sequence;
-}
-
 public abstract interface class ch/tutteli/atrium/reporting/translating/LocaleProvider {
 	public abstract fun getFallbackLocales ()Ljava/util/List;
 	public abstract fun getPrimaryLocale ()Lch/tutteli/atrium/reporting/translating/Locale;
-}
-
-public abstract class ch/tutteli/atrium/reporting/translating/PropertiesBasedTranslationSupplier : ch/tutteli/atrium/reporting/translating/TranslationSupplier {
-	public fun <init> ()V
-	protected final fun getFileNameFor (Ljava/lang/String;Lch/tutteli/atrium/reporting/translating/Locale;)Ljava/lang/String;
-	protected final fun getOrLoadProperties (Ljava/lang/Object;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
-}
-
-public final class ch/tutteli/atrium/reporting/translating/PropertiesPerEntityAndLocaleTranslationSupplier : ch/tutteli/atrium/reporting/translating/PropertiesBasedTranslationSupplier {
-	public fun <init> ()V
-	public fun get (Lch/tutteli/atrium/reporting/translating/Translatable;Lch/tutteli/atrium/reporting/translating/Locale;)Ljava/lang/String;
-}
-
-public final class ch/tutteli/atrium/reporting/translating/PropertiesPerLocaleTranslationSupplier : ch/tutteli/atrium/reporting/translating/PropertiesBasedTranslationSupplier {
-	public fun <init> ()V
-	public fun get (Lch/tutteli/atrium/reporting/translating/Translatable;Lch/tutteli/atrium/reporting/translating/Locale;)Ljava/lang/String;
 }
 
 public abstract interface class ch/tutteli/atrium/reporting/translating/StringBasedTranslatable : ch/tutteli/atrium/reporting/translating/Translatable {
@@ -1247,23 +1217,10 @@ public abstract interface class ch/tutteli/atrium/reporting/translating/StringBa
 
 public final class ch/tutteli/atrium/reporting/translating/StringBasedTranslatable$DefaultImpls {
 	public static fun getDefault (Lch/tutteli/atrium/reporting/translating/StringBasedTranslatable;)Ljava/lang/String;
-	public static fun getId (Lch/tutteli/atrium/reporting/translating/StringBasedTranslatable;)Ljava/lang/String;
 }
 
 public abstract interface class ch/tutteli/atrium/reporting/translating/Translatable {
-	public static final field Companion Lch/tutteli/atrium/reporting/translating/Translatable$Companion;
-	public static final field ID_SEPARATOR Ljava/lang/String;
 	public abstract fun getDefault ()Ljava/lang/String;
-	public abstract fun getId ()Ljava/lang/String;
-	public abstract fun getName ()Ljava/lang/String;
-}
-
-public final class ch/tutteli/atrium/reporting/translating/Translatable$Companion {
-	public static final field ID_SEPARATOR Ljava/lang/String;
-}
-
-public final class ch/tutteli/atrium/reporting/translating/Translatable$DefaultImpls {
-	public static fun getId (Lch/tutteli/atrium/reporting/translating/Translatable;)Ljava/lang/String;
 }
 
 public final class ch/tutteli/atrium/reporting/translating/TranslatableWithArgs : ch/tutteli/atrium/reporting/translating/Translatable {
@@ -1279,8 +1236,6 @@ public final class ch/tutteli/atrium/reporting/translating/TranslatableWithArgs 
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getArguments ()Ljava/util/List;
 	public fun getDefault ()Ljava/lang/String;
-	public fun getId ()Ljava/lang/String;
-	public fun getName ()Ljava/lang/String;
 	public final fun getTranslatable ()Lch/tutteli/atrium/reporting/translating/Translatable;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -1289,20 +1244,10 @@ public final class ch/tutteli/atrium/reporting/translating/TranslatableWithArgs 
 public final class ch/tutteli/atrium/reporting/translating/TranslatableWithArgs$Companion {
 }
 
-public abstract interface class ch/tutteli/atrium/reporting/translating/TranslationSupplier {
-	public abstract fun get (Lch/tutteli/atrium/reporting/translating/Translatable;Lch/tutteli/atrium/reporting/translating/Locale;)Ljava/lang/String;
-}
-
-public abstract interface class ch/tutteli/atrium/reporting/translating/Translator {
-	public abstract fun translate (Lch/tutteli/atrium/reporting/translating/Translatable;)Ljava/lang/String;
-}
-
 public final class ch/tutteli/atrium/reporting/translating/Untranslatable : ch/tutteli/atrium/reporting/translating/Translatable {
 	public static final field Companion Lch/tutteli/atrium/reporting/translating/Untranslatable$Companion;
 	public fun <init> (Ljava/lang/String;)V
 	public fun getDefault ()Ljava/lang/String;
-	public fun getId ()Ljava/lang/String;
-	public fun getName ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -1314,20 +1259,5 @@ public final class ch/tutteli/atrium/reporting/translating/UseDefaultLocaleAsPri
 	public static final field INSTANCE Lch/tutteli/atrium/reporting/translating/UseDefaultLocaleAsPrimary;
 	public fun getFallbackLocales ()Ljava/util/List;
 	public fun getPrimaryLocale ()Lch/tutteli/atrium/reporting/translating/Locale;
-}
-
-public final class ch/tutteli/atrium/reporting/translating/UsingDefaultTranslator : ch/tutteli/atrium/reporting/translating/ArgumentsSupportingTranslator {
-	public fun <init> ()V
-	public fun <init> (Lch/tutteli/atrium/reporting/translating/Locale;)V
-	public synthetic fun <init> (Lch/tutteli/atrium/reporting/translating/Locale;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-}
-
-public final class ch/tutteli/atrium/reporting/translating/impl/ResourceBundleInspiredLocaleOrderDecider : ch/tutteli/atrium/reporting/translating/LocaleOrderDecider {
-	public static final field INSTANCE Lch/tutteli/atrium/reporting/translating/impl/ResourceBundleInspiredLocaleOrderDecider;
-	public fun determineOrder (Lch/tutteli/atrium/reporting/translating/Locale;Ljava/util/List;)Lkotlin/sequences/Sequence;
-}
-
-public final class ch/tutteli/atrium/reporting/translating/impl/TranslationSupplierBasedTranslator : ch/tutteli/atrium/reporting/translating/ArgumentsSupportingTranslator {
-	public fun <init> (Lch/tutteli/atrium/reporting/translating/TranslationSupplier;Lch/tutteli/atrium/reporting/translating/LocaleOrderDecider;Lch/tutteli/atrium/reporting/translating/Locale;Ljava/util/List;)V
 }
 
