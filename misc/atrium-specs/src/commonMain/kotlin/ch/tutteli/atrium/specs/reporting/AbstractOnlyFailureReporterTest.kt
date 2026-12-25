@@ -123,7 +123,7 @@ abstract class AbstractOnlyFailureReporterTest(
                     .withAssertions(listOf(outerInvisibleGroup))
                     .build()
 
-                testee.format(root, sb)
+                testeeFactory(facade).format(root, sb)
                 expect(sb).toContain("to equal: 2")
                 expect(sb).notToContain("should not show up")
             }
