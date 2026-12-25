@@ -34,6 +34,7 @@ interface AnyAssertions {
     //TODO should have been named notToEqualOneIn as it uses `equals` and not `contains` (which many times uses equals but not always)
     // I actually think the reporting is too much (list every entry). It is enough to just use notToBeIn
     @Deprecated("use notToBeIn", ReplaceWith("notToBeIn(expected)"))
+    @Suppress("DEPRECATION")
     fun <T> isNotIn(container: AssertionContainer<T>, expected: Iterable<T>): Assertion
 
     /** @since 1.3.0 */

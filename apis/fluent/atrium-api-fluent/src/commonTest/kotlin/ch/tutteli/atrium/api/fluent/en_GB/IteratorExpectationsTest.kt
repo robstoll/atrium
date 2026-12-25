@@ -19,13 +19,12 @@ class IteratorExpectationsTest : ch.tutteli.atrium.specs.integration.AbstractIte
     fun ambiguityTest() {
         var a1: Expect<Iterator<Double>> = expect(listOf(1.0).iterator())
         var a1b: Expect<Iterator<Double>> = expect(emptyList<Double>().iterator())
-        var a1c: Expect<Iterator<Double>> = expect(listOf(1.0).iterator())
-        var a2: Expect<Double>
+        val a1c: Expect<Iterator<Double>> = expect(listOf(1.0).iterator())
 
         a1 = a1.toHaveNext()
         a1b = a1b.notToHaveNext()
         a1 = a1.next { toEqual(1.0) }
 
-        a2 = a1c.next()
+        val a2: Expect<Double> = a1c.next()
     }
 }
