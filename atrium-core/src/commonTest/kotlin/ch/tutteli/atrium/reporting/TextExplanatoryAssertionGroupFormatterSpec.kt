@@ -12,20 +12,10 @@ import kotlin.reflect.KClass
 // they now live in TextExplanatoryAssertionGroupFormatterTest and its sibling test classes)
 class TextExplanatoryAssertionGroupFormatterSpec : Spek({
 
-    include(AtriumsEmptyNameAndSubjectAssertionGroupFormatterSpec)
     include(AtriumsSingleAssertionGroupTypeFormatterSpec)
     include(AtriumsAssertionFormatterSpec)
 
 }) {
-    object AtriumsEmptyNameAndSubjectAssertionGroupFormatterSpec :
-        ch.tutteli.atrium.specs.reporting.EmptyNameAndSubjectAssertionGroupFormatterSpec<ExplanatoryAssertionGroupType>(
-            factoryWithoutBulletPoint(),
-            ExplanatoryAssertionGroupType::class,
-            DefaultExplanatoryAssertionGroupType,
-            object : ExplanatoryAssertionGroupType {},
-            "[Atrium's EmptyNameAndSubject...Spec] "
-        )
-
     object AtriumsSingleAssertionGroupTypeFormatterSpec :
         ch.tutteli.atrium.specs.reporting.SingleAssertionGroupTypeFormatterSpec<ExplanatoryAssertionGroupType>(
             factoryWithObjectFormatter(),
@@ -47,10 +37,6 @@ class TextExplanatoryAssertionGroupFormatterSpec : Spek({
                     assertionFormatterController
                 )
             }
-
-        private fun factoryWithoutBulletPoint() = { assertionFormatterController: AssertionFormatterController ->
-            factory()(mapOf(ExplanatoryAssertionGroupType::class to "*"), assertionFormatterController)
-        }
 
         private fun factoryWithObjectFormatter() =
             { bulletPoints: Map<KClass<out BulletPointIdentifier>, String>, assertionFormatterController: AssertionFormatterController, _: ObjectFormatter, _: Translator ->
