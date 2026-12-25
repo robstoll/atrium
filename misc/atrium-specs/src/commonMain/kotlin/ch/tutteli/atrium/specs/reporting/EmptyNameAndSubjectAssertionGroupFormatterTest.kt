@@ -15,15 +15,12 @@ import ch.tutteli.atrium.reporting.translating.StringBasedTranslatable
 import ch.tutteli.atrium.testfactories.TestFactory
 import kotlin.reflect.KClass
 
-@Suppress("FunctionName")
 abstract class EmptyNameAndSubjectAssertionGroupFormatterTest<T : AssertionGroupType>(
-    testeeFactory: (AssertionFormatterController) -> AssertionFormatter,
+    private val testeeFactory: (AssertionFormatterController) -> AssertionFormatter,
     private val assertionGroupClass: KClass<T>,
     private val assertionGroupType: T,
     private val anonymousAssertionGroupType: T
 ) {
-
-    private val testee = testeeFactory(DefaultAssertionFormatterController())
 
     private val testString = "bla blu"
     private val testSubject = "testSubject"
@@ -47,7 +44,10 @@ abstract class EmptyNameAndSubjectAssertionGroupFormatterTest<T : AssertionGroup
                                 sb,
                                 alwaysTrueAssertionFilter
                             )
-                            testee.formatGroup(assertionGroup, parameterObject) { _, _ -> sb.append(testString) }
+                            testeeFactory(DefaultAssertionFormatterController()).formatGroup(
+                                assertionGroup,
+                                parameterObject
+                            ) { _, _ -> sb.append(testString) }
                             expect(sb.toString())
                                 .notToContain(TestDescription.TEST_NAME.getDefault())
                                 .notToContain(testSubject)

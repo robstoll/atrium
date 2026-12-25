@@ -2,7 +2,6 @@ package ch.tutteli.atrium.specs.reporting
 
 import ch.tutteli.atrium.api.fluent.en_GB.toBeEmpty
 import ch.tutteli.atrium.api.fluent.en_GB.toContain
-import ch.tutteli.atrium.api.verbs.internal.expect
 import ch.tutteli.atrium.api.verbs.internal.testFactory
 import ch.tutteli.atrium.assertions.Assertion
 import ch.tutteli.atrium.assertions.AssertionGroup
@@ -24,7 +23,6 @@ import ch.tutteli.atrium.specs.AssertionVerb
 import ch.tutteli.atrium.testfactories.TestFactory
 import ch.tutteli.atrium.translations.DescriptionAnyExpectation.TO_EQUAL
 
-@Suppress("FunctionName")
 abstract class AbstractOnlyFailureReporterTest(
     private val testeeFactory: (AssertionFormatterFacade) -> Reporter
 ) {
@@ -44,8 +42,6 @@ abstract class AbstractOnlyFailureReporterTest(
             )
         }
     }
-
-    private val testee = testeeFactory(facade)
 
     @TestFactory
     fun format() = testFactory {
@@ -75,7 +71,7 @@ abstract class AbstractOnlyFailureReporterTest(
             .withAssertions(listOf(assertion, basicAssertion, basicAssertionAnonymous, assertionGroupAnonymous))
             .build()
 
-        describe(testee::format.name) {
+        describe(testeeFactory(facade)::format.name) {
             mapOf(
                 "object: ${Assertion::class.simpleName}" to assertion,
                 "object: ${DescriptiveAssertion::class.simpleName}" to basicAssertionAnonymous,
@@ -84,7 +80,7 @@ abstract class AbstractOnlyFailureReporterTest(
                 "${assertionGroup::class.simpleName}" to assertionGroup
             ).forEach { (typeRepresentation, assertion) ->
                 it("does not append anything if $typeRepresentation holds") {
-                    testee.format(assertion, sb)
+                    testeeFactory(facade).format(assertion, sb)
                     expect(sb).toBeEmpty()
                 }
             }

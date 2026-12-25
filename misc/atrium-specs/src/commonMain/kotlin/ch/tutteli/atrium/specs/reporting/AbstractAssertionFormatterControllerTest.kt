@@ -1,7 +1,6 @@
 package ch.tutteli.atrium.specs.reporting
 
 import ch.tutteli.atrium.api.fluent.en_GB.toEqual
-import ch.tutteli.atrium.api.verbs.internal.expect
 import ch.tutteli.atrium.api.verbs.internal.testFactory
 import ch.tutteli.atrium.assertions.*
 import ch.tutteli.atrium.assertions.builders.AssertionBuilder
@@ -23,12 +22,10 @@ import ch.tutteli.atrium.specs.lineSeparator
 import ch.tutteli.atrium.testfactories.TestFactory
 import ch.tutteli.atrium.translations.DescriptionComparableExpectation.*
 
-@Suppress("FunctionName")
 abstract class AbstractAssertionFormatterControllerTest(
-    private val testeeFactory: () -> AssertionFormatterController
+    private val testee: AssertionFormatterController
 ) {
 
-    private val testee = testeeFactory()
     private val arrow = "  >>"
     private val warning = "  !!"
     private val information = "ℹ"
@@ -179,7 +176,6 @@ abstract class AbstractAssertionFormatterControllerTest(
             }
         }
     }
-
 
     @TestFactory
     fun assertionFilterWhichReturnsFalseExceptForTheRootAssertionGroup() = testFactory {

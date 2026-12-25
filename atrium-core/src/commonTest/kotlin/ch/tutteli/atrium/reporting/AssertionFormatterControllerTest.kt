@@ -5,7 +5,7 @@ import ch.tutteli.atrium.specs.reporting.AbstractAssertionFormatterControllerTes
 import kotlin.test.Test
 
 class AssertionFormatterControllerTest : AbstractAssertionFormatterControllerTest(
-    ::DefaultAssertionFormatterController
+    DefaultAssertionFormatterController()
 ) {
     @Test
     fun trigger_run_gutter() = Unit

@@ -7,7 +7,6 @@ import ch.tutteli.atrium.reporting.AssertionFormatter
 import ch.tutteli.atrium.reporting.AssertionFormatterController
 import kotlin.reflect.KClass
 
-@Suppress("FunctionName")
 abstract class AbstractTextExplanatoryAssertionGroupFormatterTest(
     testeeFactory: (Map<KClass<out BulletPointIdentifier>, String>, AssertionFormatterController) -> AssertionFormatter
 ) : TextExplanatoryBasedAssertionGroupFormatterTest<ExplanatoryAssertionGroupType>(
