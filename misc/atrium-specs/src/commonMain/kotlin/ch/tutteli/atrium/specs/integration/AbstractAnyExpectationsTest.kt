@@ -2,7 +2,6 @@ package ch.tutteli.atrium.specs.integration
 
 import ch.tutteli.atrium.api.fluent.en_GB.*
 import ch.tutteli.atrium.api.verbs.internal.expect
-import ch.tutteli.atrium.api.verbs.internal.testFactory
 import ch.tutteli.atrium.api.verbs.internal.testfactories.ExpectTestExecutableForTests
 import ch.tutteli.atrium.assertions.DescriptiveAssertion
 import ch.tutteli.atrium.core.polyfills.format
@@ -40,14 +39,10 @@ abstract class AbstractAnyExpectationsTest(
     private val notToBeTheInstanceDataClassSpec: Fun1<DataClass, DataClass>,
     private val notToBeTheInstanceNullableIntSpec: Fun1<Int?, Int?>,
     private val notToBeTheInstanceNullableDataClassSpec: Fun1<DataClass?, DataClass?>,
-    private val notToEqualOneOfIntSpec: Fun2<Int, Int, Array<out Int>>,
-    private val notToEqualOneOfDataClassSpec: Fun2<DataClass, DataClass, Array<out DataClass>>,
-    private val notToEqualOneOfNullableIntSpec: Fun2<Int?, Int?, Array<out Int?>>,
-    private val notToEqualOneOfNullableDataClassSpec: Fun2<DataClass?, DataClass?, Array<out DataClass?>>,
-    private val notToEqualOneInIntSpec: Fun1<Int, Iterable<Int>>,
-    private val notToEqualOneInDataClassSpec: Fun1<DataClass, Iterable<DataClass>>,
-    private val notToBeNullableIntSpec: Fun1<Int?, Iterable<Int?>>,
-    private val notToEqualOneInNullableDataClassSpec: Fun1<DataClass?, Iterable<DataClass?>>,
+    private val notToBeInIntSpec: Fun1<Int, Iterable<Int>>,
+    private val notToBeInDataClassSpec: Fun1<DataClass, Iterable<DataClass>>,
+    private val notToBeInNullableIntSpec: Fun1<Int?, Iterable<Int?>>,
+    private val notToBeInNullableDataClassSpec: Fun1<DataClass?, Iterable<DataClass?>>,
     private val becauseSpec: Fun2<String, String, Expect<String>.() -> Unit>,
     private val becauseIntSpec: Fun2<Int, String, Expect<Int>.() -> Unit>,
 
@@ -79,8 +74,7 @@ abstract class AbstractAnyExpectationsTest(
             notToEqualIntSpec.forSubjectLessTest(1),
             toBeTheInstanceIntSpec.forSubjectLessTest(1),
             notToBeTheInstanceIntSpec.forSubjectLessTest(1),
-            notToEqualOneOfIntSpec.forSubjectLessTest(1, emptyArray()),
-            notToEqualOneInIntSpec.forSubjectLessTest(listOf(1)),
+            notToBeInIntSpec.forSubjectLessTest(listOf(1)),
             andPairSpec.forSubjectLessTest(),
             andLazyPairSpec.forSubjectLessTest { toEqual(1) }
         ),
@@ -89,8 +83,7 @@ abstract class AbstractAnyExpectationsTest(
             notToEqualNullableIntSpec.forSubjectLessTest(1),
             toBeTheInstanceNullableIntSpec.forSubjectLessTest(1),
             notToBeTheInstanceNullableIntSpec.forSubjectLessTest(1),
-            notToEqualOneOfNullableIntSpec.forSubjectLessTest(1, emptyArray()),
-            notToBeNullableIntSpec.forSubjectLessTest(listOf(1)),
+            notToBeInNullableIntSpec.forSubjectLessTest(listOf(1)),
             toBeNullSpec.forSubjectLessTest(),
             toBeAnInstanceOfIntFeatureSpec.forSubjectLessTest(),
             toBeAnInstanceOfIntSpec.forSubjectLessTest { toEqual(1) },
@@ -147,16 +140,14 @@ abstract class AbstractAnyExpectationsTest(
         notToEqualSpec: Fun1<T, Int>,
         toBeTheInstanceSpec: Fun1<T, Int>,
         notToBeTheInstanceSpec: Fun1<T, Int>,
-        notToEqualOneOfSpec: Fun2<T, Int, Array<Int>>,
-        notToEqualOneInSpec: Fun1<T, Iterable<Int>>
+        notToBeInSpec: Fun1<T, Iterable<Int>>
     ) {
         describe(description) {
             val toEqualFun = toEqualSpec.lambda
             val notToEqualFun = notToEqualSpec.lambda
             val toBeTheInstanceFun = toBeTheInstanceSpec.lambda
             val notToBeTheInstanceFun = notToBeTheInstanceSpec.lambda
-            val notToEqualOneOfFun = notToEqualOneOfSpec.lambda
-            val notToEqualOneInFun = notToEqualOneInSpec.lambda
+            val notToEqualOneInFun = notToBeInSpec.lambda
 
             describe("one equals the other") {
                 it("${toEqualSpec.name} does not throw") {
@@ -195,35 +186,16 @@ abstract class AbstractAnyExpectationsTest(
                 }
             }
             describe("one equals only one of the others") {
-                it("${notToEqualOneOfSpec.name} throws AssertionError") {
-                    expect {
-                        expectSubject.notToEqualOneOfFun(1, arrayOf(2))
-                    }.toThrow<AssertionError> {
-                        message {
-                            toContainRegex(
-                                "\\Q$rootBulletPoint${NOT_TO_EQUAL_ONE_IN.getDefault()}\\E:.*$separator" +
-                                    "$indentRootBulletPoint${listBulletPoint}1"
-                            )
-                            notToContain("$listBulletPoint 2")
-                        }
-                    }
-                }
-                it("${notToEqualOneInSpec.name} throws AssertionError") {
+                it("${notToBeInSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.notToEqualOneInFun(listOf(1, 2))
                     }.toThrow<AssertionError> {
-                        message {
-                            toContain(NOT_TO_EQUAL_ONE_IN.getDefault(), "${listBulletPoint}1")
-                            notToContain("$listBulletPoint 2")
-                        }
+                        messageToContain(NOT_TO_BE_IN.getDefault())
                     }
                 }
             }
             describe("one does not equal to any of the others") {
-                it("${notToEqualOneOfSpec.name} does not throw") {
-                    expectSubject.notToEqualOneOfFun(2, arrayOf(3))
-                }
-                it("${notToEqualOneInSpec.name} does not throw") {
+                it("${notToBeInSpec.name} does not throw") {
                     expectSubject.notToEqualOneInFun(listOf(2, 3))
                 }
             }
@@ -237,16 +209,14 @@ abstract class AbstractAnyExpectationsTest(
         notToEqualSpec: Fun1<T, DataClass>,
         toBeTheInstanceSpec: Fun1<T, DataClass>,
         notToBeTheInstanceSpec: Fun1<T, DataClass>,
-        notToEqualOneOfSpec: Fun2<T, DataClass, Array<DataClass>>,
-        notToEqualOneInSpec: Fun1<T, Iterable<DataClass>>,
+        notToBeInSpec: Fun1<T, Iterable<DataClass>>,
         test: DataClass
     ) {
         val toEqualFun = toEqualSpec.lambda
         val notToEqualFun = notToEqualSpec.lambda
         val toBeTheInstanceFun = toBeTheInstanceSpec.lambda
         val notToBeTheInstanceFun = notToBeTheInstanceSpec.lambda
-        val notToEqualOneOfFun = notToEqualOneOfSpec.lambda
-        val notToEqualOneInFun = notToEqualOneInSpec.lambda
+        val notToBeInFun = notToBeInSpec.lambda
 
         describe(description) {
             describe("same") {
@@ -266,15 +236,10 @@ abstract class AbstractAnyExpectationsTest(
                         expectSubject.notToBeTheInstanceFun(test)
                     }.toThrow<AssertionError>()
                 }
-                it("${notToEqualOneOfSpec.name} throws AssertionError") {
+                it("${notToBeInSpec.name} throws AssertionError") {
                     expect {
-                        expectSubject.notToEqualOneOfFun(test, emptyArray())
-                    }.toThrow<AssertionError> { messageToContain(NOT_TO_EQUAL_ONE_IN.getDefault()) }
-                }
-                it("${notToEqualOneInSpec.name} throws AssertionError") {
-                    expect {
-                        expectSubject.notToEqualOneInFun(listOf(test))
-                    }.toThrow<AssertionError> { messageToContain(NOT_TO_EQUAL_ONE_IN.getDefault()) }
+                        expectSubject.notToBeInFun(listOf(test))
+                    }.toThrow<AssertionError> { messageToContain(NOT_TO_BE_IN.getDefault()) }
                 }
             }
             describe("not same but one equals the other") {
@@ -295,15 +260,10 @@ abstract class AbstractAnyExpectationsTest(
                 it("${notToBeTheInstanceSpec.name} does not throw") {
                     expectSubject.notToBeTheInstanceFun(other)
                 }
-                it("${notToEqualOneOfSpec.name} throws AssertionError") {
+                it("${notToBeInSpec.name} throws AssertionError") {
                     expect {
-                        expectSubject.notToEqualOneOfFun(other, emptyArray())
-                    }.toThrow<AssertionError> { messageToContain(NOT_TO_EQUAL_ONE_IN.getDefault()) }
-                }
-                it("${notToEqualOneInSpec.name} throws AssertionError") {
-                    expect {
-                        expectSubject.notToEqualOneInFun(listOf(other))
-                    }.toThrow<AssertionError> { messageToContain(NOT_TO_EQUAL_ONE_IN.getDefault()) }
+                        expectSubject.notToBeInFun(listOf(other))
+                    }.toThrow<AssertionError> { messageToContain(NOT_TO_BE_IN.getDefault()) }
                 }
             }
             describe("one does not equal the other") {
@@ -324,11 +284,8 @@ abstract class AbstractAnyExpectationsTest(
                 it("${notToBeTheInstanceSpec.name} does not throw") {
                     expectSubject.notToBeTheInstanceFun(other)
                 }
-                it("${notToEqualOneOfSpec.name} does not throw") {
-                    expectSubject.notToEqualOneOfFun(other, emptyArray())
-                }
-                it("${notToEqualOneInSpec.name} does not throw") {
-                    expectSubject.notToEqualOneInFun(listOf(other))
+                it("${notToBeInSpec.name} does not throw") {
+                    expectSubject.notToBeInFun(listOf(other))
                 }
             }
         }
@@ -340,18 +297,15 @@ abstract class AbstractAnyExpectationsTest(
         notToEqualSpec: Fun1<T?, T?>,
         toBeTheInstanceSpec: Fun1<T?, T?>,
         notToBeTheInstanceSpec: Fun1<T?, T?>,
-        notToEqualOneOfSpec: Fun2<T?, T?, Array<T?>>,
-        notToEqualOneInSpec: Fun1<T?, Iterable<T?>>,
+        notToBeInSpec: Fun1<T?, Iterable<T?>>,
         value: T,
-        emptyArray: Array<T?>
     ) {
 
         val toEqualFun = toEqualSpec.lambda
         val notToEqualFun = notToEqualSpec.lambda
         val toBeTheInstanceFun = toBeTheInstanceSpec.lambda
         val notToBeTheInstanceFun = notToBeTheInstanceSpec.lambda
-        val notToEqualOneOfFun = notToEqualOneOfSpec.lambda
-        val notToEqualOneInFun = notToEqualOneInSpec.lambda
+        val notToEqualOneInFun = notToBeInSpec.lambda
         val expectSubject = expect(null as T?)
 
         describe(description) {
@@ -372,15 +326,10 @@ abstract class AbstractAnyExpectationsTest(
                         expectSubject.notToBeTheInstanceFun(null)
                     }.toThrow<AssertionError> { messageToContain(NOT_TO_BE_THE_INSTANCE.getDefault()) }
                 }
-                it("${notToEqualOneOfSpec.name} throws AssertionError") {
-                    expect {
-                        expectSubject.notToEqualOneOfFun(null, emptyArray)
-                    }.toThrow<AssertionError> { messageToContain(NOT_TO_EQUAL_ONE_IN.getDefault()) }
-                }
-                it("${notToEqualOneInSpec.name} throws AssertionError") {
+                it("${notToBeInSpec.name} throws AssertionError") {
                     expect {
                         expectSubject.notToEqualOneInFun(listOf(null))
-                    }.toThrow<AssertionError> { messageToContain(NOT_TO_EQUAL_ONE_IN.getDefault()) }
+                    }.toThrow<AssertionError> { messageToContain(NOT_TO_BE_IN.getDefault()) }
                 }
             }
             describe("one does not equal the other") {
@@ -402,10 +351,7 @@ abstract class AbstractAnyExpectationsTest(
                 it("${notToBeTheInstanceSpec.name} does not throw") {
                     expectSubject.notToBeTheInstanceFun(value)
                 }
-                it("${notToEqualOneOfSpec.name} does not throw") {
-                    expectSubject.notToEqualOneOfFun(value, emptyArray)
-                }
-                it("${notToEqualOneInSpec.name} does not throw") {
+                it("${notToBeInSpec.name} does not throw") {
                     expectSubject.notToEqualOneInFun(listOf(value))
                 }
             }
@@ -413,13 +359,12 @@ abstract class AbstractAnyExpectationsTest(
     }
 
     @TestFactory
-    fun toEqual_notToEqual_toBeTheInstance_notToBeTheInstance_notToEqualOneOf_notToEqualOneIn() = testFactory(
+    fun toEqual_notToEqual_toBeTheInstance_notToBeTheInstance_notToBeIn() = testFactory(
         toEqualIntSpec,
         notToEqualIntSpec,
         toBeTheInstanceIntSpec,
         notToBeTheInstanceIntSpec,
-        notToEqualOneOfIntSpec,
-        notToEqualOneInIntSpec
+        notToBeInIntSpec
     ) {
         checkInt(
             "primitive",
@@ -428,8 +373,7 @@ abstract class AbstractAnyExpectationsTest(
             notToEqualIntSpec,
             toBeTheInstanceIntSpec,
             notToBeTheInstanceIntSpec,
-            notToEqualOneOfIntSpec,
-            notToEqualOneInIntSpec
+            notToBeInIntSpec
         )
         checkInt(
             "nullable primitive",
@@ -438,8 +382,7 @@ abstract class AbstractAnyExpectationsTest(
             notToEqualNullableIntSpec,
             toBeTheInstanceNullableIntSpec,
             notToBeTheInstanceNullableIntSpec,
-            notToEqualOneOfNullableIntSpec,
-            notToBeNullableIntSpec
+            notToBeInNullableIntSpec
         )
 
         val subject = DataClass(true)
@@ -450,8 +393,7 @@ abstract class AbstractAnyExpectationsTest(
             notToEqualDataClassSpec,
             toBeTheInstanceDataClassSpec,
             notToBeTheInstanceDataClassSpec,
-            notToEqualOneOfDataClassSpec,
-            notToEqualOneInDataClassSpec,
+            notToBeInDataClassSpec,
             subject
         )
         checkDataClass(
@@ -461,8 +403,7 @@ abstract class AbstractAnyExpectationsTest(
             notToEqualNullableDataClassSpec,
             toBeTheInstanceNullableDataClassSpec,
             notToBeTheInstanceNullableDataClassSpec,
-            notToEqualOneOfNullableDataClassSpec,
-            notToEqualOneInNullableDataClassSpec,
+            notToBeInNullableDataClassSpec,
             subject
         )
 
@@ -472,10 +413,8 @@ abstract class AbstractAnyExpectationsTest(
             notToEqualNullableIntSpec,
             toBeTheInstanceNullableIntSpec,
             notToBeTheInstanceNullableIntSpec,
-            notToEqualOneOfNullableIntSpec,
-            notToBeNullableIntSpec,
+            notToBeInNullableIntSpec,
             2,
-            emptyArray<Int?>()
         )
         checkNull(
             "null as DataClass?",
@@ -483,10 +422,8 @@ abstract class AbstractAnyExpectationsTest(
             notToEqualNullableDataClassSpec,
             toBeTheInstanceNullableDataClassSpec,
             notToBeTheInstanceNullableDataClassSpec,
-            notToEqualOneOfNullableDataClassSpec,
-            notToEqualOneInNullableDataClassSpec,
+            notToBeInNullableDataClassSpec,
             subject,
-            emptyArray<DataClass?>()
         )
     }
 
@@ -501,7 +438,7 @@ abstract class AbstractAnyExpectationsTest(
         }
 
         describe("subject is not null") {
-            val subject: Int? = 1
+            val subject = 1 as Int?
             val testee = expect(1 as Int?)
             val expectFun = expect {
                 testee.toBeNullFun()
@@ -576,7 +513,7 @@ abstract class AbstractAnyExpectationsTest(
         }
 
         describe("subject is not null") {
-            val subject: Int? = 1
+            val subject = 1 as Int?
             it("does not throw if sub assertion holds") {
                 expect(subject).toBeNullIfNullElseFun { toBeLessThan(2) }
             }
@@ -637,7 +574,7 @@ abstract class AbstractAnyExpectationsTest(
 
                 it("$name - throws an AssertionError if one assertion does not hold") {
                     expect {
-                        val i: Int? = 1
+                        val i = 1 as Int?
                         expect(i).notToEqualNullFun { toBeGreaterThan(2); toBeLessThan(5) }
                     }.toThrow<AssertionError> {
                         message {
@@ -649,7 +586,7 @@ abstract class AbstractAnyExpectationsTest(
 
                 it("$name - throws an AssertionError if both assertions do not hold " + (if (hasExtraHint) "and contains both messages" else "and contains only first message")) {
                     expect {
-                        val i: Int? = 1
+                        val i = 1 as Int?
                         expect(i).notToEqualNullFun { toBeGreaterThan(2); toBeLessThan(0) }
                     }.toThrow<AssertionError> {
                         messageToContain(toBeGreaterThanDescr)
@@ -714,7 +651,7 @@ abstract class AbstractAnyExpectationsTest(
                 }
 
                 val expectedLessThan = 2
-                val actualValue: Any? = 5
+                val actualValue = 5 as Any?
                 it("$name - throws if it does not hold") {
                     expect {
                         expect(actualValue).toBeAnInstanceOfIntFun { toBeLessThan(expectedLessThan) }
@@ -987,7 +924,7 @@ abstract class AbstractAnyExpectationsTest(
                     .becauseIntFun("we use the definition that teens are between 12 and 18 years old") {
                         toBeGreaterThanOrEqualTo(12)
                         toBeLessThan(18)
-                        notToEqualOneOf(21)
+                        notToBeIn(setOf(21))
                     }
             }.toThrow<AssertionError> {
                 message {

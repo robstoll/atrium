@@ -1,15 +1,11 @@
 package ch.tutteli.atrium.api.fluent.en_GB
 
 import ch.tutteli.atrium.creating.Expect
-import ch.tutteli.atrium.specs.feature0
-import ch.tutteli.atrium.specs.fun1
-import ch.tutteli.atrium.specs.fun2
+import ch.tutteli.atrium.specs.*
 import ch.tutteli.atrium.specs.integration.AbstractAnyExpectationsTest
 import ch.tutteli.atrium.specs.integration.DataClass
 import ch.tutteli.atrium.specs.integration.SubType
 import ch.tutteli.atrium.specs.integration.SuperType
-import ch.tutteli.atrium.specs.withFeatureSuffix
-import ch.tutteli.atrium.specs.withNullableSuffix
 import kotlin.reflect.KClass
 import kotlin.reflect.KFunction2
 import kotlin.reflect.KProperty1
@@ -32,14 +28,10 @@ class AnyExpectationsTest : AbstractAnyExpectationsTest(
     fun1(Expect<DataClass>::notToBeTheInstance),
     fun1(Expect<Int?>::notToBeTheInstance).withNullableSuffix(),
     fun1(Expect<DataClass?>::notToBeTheInstance).withNullableSuffix(),
-    fun2(Expect<Int>::notToEqualOneOf),
-    fun2(Expect<DataClass>::notToEqualOneOf),
-    fun2(Expect<Int?>::notToEqualOneOf).withNullableSuffix(),
-    fun2(Expect<DataClass?>::notToEqualOneOf).withNullableSuffix(),
-    fun1(Expect<Int>::notToEqualOneIn),
-    fun1(Expect<DataClass>::notToEqualOneIn),
-    fun1(Expect<Int?>::notToEqualOneIn).withNullableSuffix(),
-    fun1(Expect<DataClass?>::notToEqualOneIn).withNullableSuffix(),
+    fun1(Expect<Int>::notToBeIn),
+    fun1(Expect<DataClass>::notToBeIn),
+    fun1(Expect<Int?>::notToBeIn).withNullableSuffix(),
+    fun1(Expect<DataClass?>::notToBeIn).withNullableSuffix(),
     fun2(Expect<String>::because),
     fun2(Expect<Int>::because),
 

@@ -29,6 +29,7 @@ enum class DescriptionAnyExpectation(override val value: String) : StringBasedTr
     NOT_TO_BE_THE_INSTANCE("not to be the instance"),
 
     /** @since 0.18.0 */
+    //TODO 2.0.0 remove, note in release notes that the removal was not advertised before
     NOT_TO_EQUAL_ONE_IN("not to equal one in"),
 
     /** @since 1.3.0 */

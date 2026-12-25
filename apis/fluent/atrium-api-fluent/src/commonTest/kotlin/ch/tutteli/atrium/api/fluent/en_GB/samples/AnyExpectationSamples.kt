@@ -1,6 +1,7 @@
 package ch.tutteli.atrium.api.fluent.en_GB.samples
 
 import ch.tutteli.atrium.api.fluent.en_GB.*
+import ch.tutteli.atrium.api.fluent.en_GB.notToBeIn
 import ch.tutteli.atrium.api.verbs.expect
 import kotlin.test.Test
 
@@ -253,7 +254,7 @@ class AnyExpectationSamples {
             // https://github.com/robstoll/atrium#define-single-expectations-or-an-expectation-group
 
             expect(13).toBeAnInstanceOf<Int>().and {
-                notToEqualOneOf(1, 2, 13) // fails
+                notToBeIn(setOf(1, 2, 13)) // fails
                 toBeLessThan(10)          // still evaluated and included in the error report
                 //                           use `.and.` if you want fail fast behaviour
             }
