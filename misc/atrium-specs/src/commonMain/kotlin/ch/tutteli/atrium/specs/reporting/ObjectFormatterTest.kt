@@ -20,22 +20,21 @@ abstract class ObjectFormatterTest(
     private val translator = object : Translator {
         override fun translate(translatable: Translatable): String = translatedText
     }
-    private val testee = testeeFactory(translator)
 
     @Test
     fun null__returns_null() {
         val i: Int? = null
-        expect(testee.format(i)).toEqual("null")
+        expect(testeeFactory(translator).format(i)).toEqual("null")
     }
 
     @Test
     fun a_Text__returns_the_containing_string() {
-        expect(testee.format(Text("hello"))).toEqual("hello")
+        expect(testeeFactory(translator).format(Text("hello"))).toEqual("hello")
     }
 
     @Test
     fun a_Translatable__returns_the_translated_string() {
-        expect(testee.format(DummyTranslation.TRANSLATION_KEY)).toBeTheInstance(translatedText)
+        expect(testeeFactory(translator).format(DummyTranslation.TRANSLATION_KEY)).toBeTheInstance(translatedText)
     }
 }
 
