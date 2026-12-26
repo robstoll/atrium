@@ -17,7 +17,7 @@ object InternalExpectationVerbs : ExpectationVerbs {
         internalExpect(subject)
 
     override fun <T> expect(subject: T, expectationCreator: Expect<T>.() -> Unit): Expect<T> =
-        internalExpect(subject)
+        internalExpect(subject, expectationCreator)
 
     override val defaultExpectGroupDescription: String
         get() = "my expectations"
