@@ -1,8 +1,9 @@
 package ch.tutteli.atrium.api.verbs
 
 import ch.tutteli.atrium.specs.verbs.AbstractVerbTest
+import kotlin.test.Test
 
-object ExpectSpec : AbstractVerbTest(
+class ExpectTest : AbstractVerbTest(
     "expect" to { subject: Int -> expect(subject) },
     "expect" to { subject: Int, assertionCreator -> expect(subject, assertionCreator) },
     "expect" to { subject: Int? -> expect(subject) },
@@ -18,5 +19,8 @@ object ExpectSpec : AbstractVerbTest(
         expectGrouped(description, groupingActions = assertionCreator)
     },
     "expect" to { subject -> expect(subject) },
-)
+) {
 
+    @Test
+    fun trigger_run_gutter() = Unit
+}
