@@ -33,7 +33,7 @@ abstract class TextSummaryAssertionGroupFormatterSpec(
             PrefixSuccessfulSummaryAssertion::class to "$successBulletPoint ",
             PrefixFailingSummaryAssertion::class to "$failingBulletPoint "
         )
-    ) { bulletPoints, controller, _, _ ->
+    ) { bulletPoints, controller, _ ->
         testeeFactory(bulletPoints, controller)
     }
 

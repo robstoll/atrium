@@ -11,9 +11,7 @@ import ch.tutteli.atrium.reporting.AssertionFormatterController
 import ch.tutteli.atrium.reporting.ObjectFormatter
 import ch.tutteli.atrium.reporting.impl.AssertionFormatterControllerBasedFacade
 import ch.tutteli.atrium.reporting.impl.DefaultAssertionFormatterController
-import ch.tutteli.atrium.reporting.translating.Translator
 import ch.tutteli.atrium.reporting.translating.Untranslatable
-import ch.tutteli.atrium.reporting.translating.UsingDefaultTranslator
 import ch.tutteli.atrium.specs.describeFunTemplate
 import ch.tutteli.atrium.specs.lineSeparator
 import ch.tutteli.atrium.specs.toEqualDescr
@@ -23,7 +21,7 @@ import org.spekframework.spek2.style.specification.Suite
 import kotlin.reflect.KClass
 
 abstract class TextFallbackAssertionFormatterSpec(
-    testeeFactory: (Map<KClass<out BulletPointIdentifier>, String>, AssertionFormatterController, ObjectFormatter, Translator) -> AssertionFormatter,
+    testeeFactory: (Map<KClass<out BulletPointIdentifier>, String>, AssertionFormatterController, ObjectFormatter) -> AssertionFormatter,
     describePrefix: String = "[Atrium] "
 ) : AssertionFormatterSpecBase({
 
@@ -34,7 +32,6 @@ abstract class TextFallbackAssertionFormatterSpec(
         bulletPoints,
         DefaultAssertionFormatterController(),
         ToStringObjectFormatter,
-        UsingDefaultTranslator()
     )
 
     val unsupportedAssertion = object : Assertion {
@@ -90,7 +87,7 @@ abstract class TextFallbackAssertionFormatterSpec(
         context("${AssertionGroup::class.simpleName} with type ${RootAssertionGroupType::class.simpleName} with multiple assertions") {
             val facade = AssertionFormatterControllerBasedFacade(DefaultAssertionFormatterController())
             facade.register {
-                testeeFactory(bulletPoints, it, ToStringObjectFormatter, UsingDefaultTranslator())
+                testeeFactory(bulletPoints, it, ToStringObjectFormatter)
             }
 
             context("only ${DescriptiveAssertion::class.simpleName}") {

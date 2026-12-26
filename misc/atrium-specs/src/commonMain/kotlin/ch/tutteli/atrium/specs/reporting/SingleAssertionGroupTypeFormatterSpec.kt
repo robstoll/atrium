@@ -13,16 +13,14 @@ import ch.tutteli.atrium.reporting.AssertionFormatterController
 import ch.tutteli.atrium.reporting.AssertionFormatterParameterObject
 import ch.tutteli.atrium.reporting.ObjectFormatter
 import ch.tutteli.atrium.reporting.impl.DefaultAssertionFormatterController
-import ch.tutteli.atrium.reporting.translating.Translator
 import ch.tutteli.atrium.reporting.translating.Untranslatable
-import ch.tutteli.atrium.reporting.translating.UsingDefaultTranslator
 import ch.tutteli.atrium.specs.describeFunTemplate
 import org.spekframework.spek2.Spek
 import org.spekframework.spek2.style.specification.Suite
 import kotlin.reflect.KClass
 
 abstract class SingleAssertionGroupTypeFormatterSpec<out T : AssertionGroupType>(
-    testeeFactory: (Map<KClass<out BulletPointIdentifier>, String>, AssertionFormatterController, ObjectFormatter, Translator) -> AssertionFormatter,
+    testeeFactory: (Map<KClass<out BulletPointIdentifier>, String>, AssertionFormatterController, ObjectFormatter) -> AssertionFormatter,
     supportedAssertionGroupTypeClass: KClass<T>,
     supportedAssertionGroupType: T,
     supportedAnonymousAssertionGroupType: T,
@@ -36,7 +34,6 @@ abstract class SingleAssertionGroupTypeFormatterSpec<out T : AssertionGroupType>
         mapOf(),
         DefaultAssertionFormatterController(),
         ToStringObjectFormatter,
-        UsingDefaultTranslator()
     )
 
     val unsupportedAssertion = object : Assertion {

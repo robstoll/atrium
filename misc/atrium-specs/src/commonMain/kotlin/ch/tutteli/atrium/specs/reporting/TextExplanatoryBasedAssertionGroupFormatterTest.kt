@@ -15,7 +15,6 @@ import ch.tutteli.atrium.specs.lineSeparator
 import ch.tutteli.atrium.testfactories.TestFactory
 import kotlin.reflect.KClass
 
-@Suppress("FunctionName")
 abstract class TextExplanatoryBasedAssertionGroupFormatterTest<T : AssertionGroupType>(
     private val testeeFactory: (Map<KClass<out BulletPointIdentifier>, String>, AssertionFormatterController) -> AssertionFormatter,
     private val assertionGroupTypeClass: KClass<T>,
@@ -30,7 +29,7 @@ abstract class TextExplanatoryBasedAssertionGroupFormatterTest<T : AssertionGrou
     private val facade =
         AssertionFormatterSpecBase.createFacade(
             mapOf<KClass<out BulletPointIdentifier>, String>(assertionGroupTypeClass to "$indentBulletPoint ")
-        ) { extendedBulletPoints, controller, _, _ -> testeeFactory(extendedBulletPoints, controller) }
+        ) { extendedBulletPoints, controller, _ -> testeeFactory(extendedBulletPoints, controller) }
 
     @TestFactory
     fun canFormat() = testFactory {

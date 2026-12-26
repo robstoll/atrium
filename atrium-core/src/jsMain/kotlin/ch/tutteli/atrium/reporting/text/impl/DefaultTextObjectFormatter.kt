@@ -1,7 +1,6 @@
 package ch.tutteli.atrium.reporting.text.impl
 
 import ch.tutteli.atrium.reporting.text.TextObjectFormatter
-import ch.tutteli.atrium.reporting.translating.Translator
 import kotlin.reflect.KClass
 
 external class WeakMap {
@@ -13,9 +12,7 @@ private val pseudoIdentityHash = WeakMap()
 private val primitiveIdentityHash = hashMapOf<Any, String?>()
 private var count = 0
 
-actual class DefaultTextObjectFormatter actual constructor(
-    translator: Translator
-) : TextObjectFormatterCommon(translator), TextObjectFormatter {
+actual class DefaultTextObjectFormatter : TextObjectFormatterCommon(), TextObjectFormatter {
 
     override fun format(kClass: KClass<*>): String {
         return "${kClass.simpleName} (${kClass.js.name})"

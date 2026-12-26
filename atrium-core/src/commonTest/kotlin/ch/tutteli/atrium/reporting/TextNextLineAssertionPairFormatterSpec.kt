@@ -6,7 +6,6 @@ import ch.tutteli.atrium.assertions.builders.assertionBuilder
 import ch.tutteli.atrium.assertions.builders.root
 import ch.tutteli.atrium.reporting.text.impl.TextNextLineAssertionPairFormatter
 import ch.tutteli.atrium.reporting.translating.Untranslatable
-import ch.tutteli.atrium.reporting.translating.UsingDefaultTranslator
 import ch.tutteli.atrium.specs.describeFunTemplate
 import ch.tutteli.atrium.specs.lineSeparator
 import ch.tutteli.atrium.specs.reporting.AssertionFormatterSpecBase
@@ -17,10 +16,7 @@ class TextNextLineAssertionPairFormatterSpec : AssertionFormatterSpecBase({
 
     fun describeFun(vararg funName: String, body: Suite.() -> Unit) = describeFunTemplate("", funName, body = body)
 
-    val testee = TextNextLineAssertionPairFormatter(
-        ToStringObjectFormatter,
-        UsingDefaultTranslator()
-    )
+    val testee = TextNextLineAssertionPairFormatter(ToStringObjectFormatter)
 
     val bulletPoint = "** "
     val indentBulletPoint = " ".repeat(bulletPoint.length)

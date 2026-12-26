@@ -22,7 +22,6 @@ import ch.tutteli.atrium.reporting.text.TextAssertionPairFormatter
 import ch.tutteli.atrium.reporting.text.impl.DefaultTextObjectFormatter
 import ch.tutteli.atrium.reporting.text.impl.TextFallbackAssertionFormatter
 import ch.tutteli.atrium.reporting.translating.Untranslatable
-import ch.tutteli.atrium.reporting.translating.UsingDefaultTranslator
 import ch.tutteli.atrium.specs.AssertionVerb
 import ch.tutteli.atrium.testfactories.TestFactory
 import ch.tutteli.atrium.translations.DescriptionAnyExpectation.TO_EQUAL
@@ -31,8 +30,7 @@ abstract class AbstractOnlyFailureReporterTest(
     private val testeeFactory: (AssertionFormatterFacade) -> Reporter
 ) {
 
-    private val translator = UsingDefaultTranslator()
-    private val objectFormatter = DefaultTextObjectFormatter(translator)
+    private val objectFormatter = DefaultTextObjectFormatter()
 
     private val facade = AssertionFormatterControllerBasedFacade(DefaultAssertionFormatterController())
 
@@ -41,7 +39,7 @@ abstract class AbstractOnlyFailureReporterTest(
             TextFallbackAssertionFormatter(
                 mapOf(RootAssertionGroupType::class to "[]"),
                 it,
-                TextAssertionPairFormatter.newSameLine(objectFormatter, translator),
+                TextAssertionPairFormatter.newSameLine(objectFormatter),
                 objectFormatter
             )
         }

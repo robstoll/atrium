@@ -7,7 +7,6 @@ import ch.tutteli.atrium.assertions.BulletPointIdentifier
 import ch.tutteli.atrium.assertions.DefaultListAssertionGroupType
 import ch.tutteli.atrium.assertions.FeatureAssertionGroupType
 import ch.tutteli.atrium.assertions.builders.assertionBuilder
-import ch.tutteli.atrium.creating.ExperimentalComponentFactoryContainer
 import ch.tutteli.atrium.reporting.AssertionFormatter
 import ch.tutteli.atrium.reporting.AssertionFormatterController
 import ch.tutteli.atrium.reporting.ObjectFormatter
@@ -15,19 +14,15 @@ import ch.tutteli.atrium.reporting.impl.DefaultAssertionFormatterController
 import ch.tutteli.atrium.reporting.text.TextAssertionPairFormatter
 import ch.tutteli.atrium.reporting.text.impl.TextFallbackAssertionFormatter
 import ch.tutteli.atrium.reporting.text.impl.TextListAssertionGroupFormatter
-import ch.tutteli.atrium.reporting.translating.Translator
 import ch.tutteli.atrium.reporting.translating.Untranslatable
-import ch.tutteli.atrium.reporting.translating.UsingDefaultTranslator
 import ch.tutteli.atrium.specs.AssertionVerb
 import ch.tutteli.atrium.specs.describeFunTemplate
 import ch.tutteli.atrium.specs.lineSeparator
-import ch.tutteli.atrium.specs.reporting.translating.TranslatorIntSpec
 import org.spekframework.spek2.style.specification.Suite
 import kotlin.reflect.KClass
 
-@OptIn(ExperimentalComponentFactoryContainer::class)
 abstract class TextFeatureAssertionGroupFormatterSpec(
-    testeeFactory: (Map<KClass<out BulletPointIdentifier>, String>, AssertionFormatterController, ObjectFormatter, Translator) -> AssertionFormatter,
+    testeeFactory: (Map<KClass<out BulletPointIdentifier>, String>, AssertionFormatterController, ObjectFormatter) -> AssertionFormatter,
     describePrefix: String = "[Atrium] "
 ) : AssertionFormatterSpecBase({
 
@@ -40,7 +35,7 @@ abstract class TextFeatureAssertionGroupFormatterSpec(
     )
     val featureAssertionGroup = assertionBuilder
         .customType(object : FeatureAssertionGroupType {})
-        .withDescriptionAndRepresentation(TranslatorIntSpec.TestTranslatable.PLACEHOLDER, 2)
+        .withDescriptionAndRepresentation(Untranslatable("placeholder %s"), 2)
         .withAssertions(assertions)
         .build()
 
@@ -49,7 +44,6 @@ abstract class TextFeatureAssertionGroupFormatterSpec(
             bulletPoints,
             DefaultAssertionFormatterController(),
             ToStringObjectFormatter,
-            UsingDefaultTranslator()
         )
         it("returns true for an ${AssertionGroup::class.simpleName} with type object: ${FeatureAssertionGroupType::class.simpleName}") {
             val result = testee.canFormat(
@@ -64,14 +58,10 @@ abstract class TextFeatureAssertionGroupFormatterSpec(
     }
 
     describeFun(AssertionFormatter::formatGroup.name) {
-        val sameLineTextAssertionPairFormatter =
-            TextAssertionPairFormatter.newSameLine(ToStringObjectFormatter, UsingDefaultTranslator())
+        val sameLineTextAssertionPairFormatter = TextAssertionPairFormatter.newSameLine(ToStringObjectFormatter)
         val facade = createFacade()
         facade.register {
-            testeeFactory(
-                bulletPoints, it,
-                ToStringObjectFormatter, UsingDefaultTranslator()
-            )
+            testeeFactory(bulletPoints, it, ToStringObjectFormatter)
         }
         facade.register {
             TextListAssertionGroupFormatter(bulletPoints, it, sameLineTextAssertionPairFormatter)
@@ -97,9 +87,9 @@ abstract class TextFeatureAssertionGroupFormatterSpec(
                     )
                     expect(sb.toString()).toEqual(
                         lineSeparator
-                                + "$arrow placeholder %s: 2$lineSeparator"
-                                + "$indentArrow$featureBulletPoint ${AssertionVerb.EXPECT.getDefault()}: 1$lineSeparator"
-                                + "$indentArrow$featureBulletPoint ${AssertionVerb.EXPECT_THROWN.getDefault()}: 2"
+                            + "$arrow placeholder %s: 2$lineSeparator"
+                            + "$indentArrow$featureBulletPoint ${AssertionVerb.EXPECT.getDefault()}: 1$lineSeparator"
+                            + "$indentArrow$featureBulletPoint ${AssertionVerb.EXPECT_THROWN.getDefault()}: 2"
                     )
                 }
             }

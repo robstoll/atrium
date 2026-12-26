@@ -7,11 +7,11 @@ package ch.tutteli.atrium.reporting.translating
  *
  * @param representation A representation which is not intended to be translated.
  */
-class Untranslatable(representation: String) : Translatable {
-    override val name: String = representation
-    override fun getDefault() = name
+//TODO 2.0.0 deprecate
+class Untranslatable(private val representation: String) : Translatable {
+    override fun getDefault() = representation
 
-    override fun toString(): String = "$name (Untranslatable)"
+    override fun toString(): String = "$representation (Untranslatable)"
 
     companion object {
         /**

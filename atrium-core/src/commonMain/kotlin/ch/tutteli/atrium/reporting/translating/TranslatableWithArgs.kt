@@ -1,6 +1,7 @@
 package ch.tutteli.atrium.reporting.translating
 
 import ch.tutteli.atrium.core.polyfills.format
+import ch.tutteli.kbox.toVararg
 
 /**
  * A [Translatable] which contains placeholders for arguments.
@@ -15,7 +16,8 @@ import ch.tutteli.atrium.core.polyfills.format
  * @param arguments The arguments which should be used to substitute the placeholders of the [translatable].
  *
  */
-data class TranslatableWithArgs constructor(val translatable: Translatable, val arguments: List<Any>) : Translatable {
+//TODO 2.0.0 remove data
+data class TranslatableWithArgs(val translatable: Translatable, val arguments: List<Any>) : Translatable {
 
     /**
      * Creates a [TranslatableWithArgs] with the given [translatable] and its one and only [argument].
@@ -64,8 +66,15 @@ data class TranslatableWithArgs constructor(val translatable: Translatable, val 
 
     private fun getPlaceHoldersCount() = translatable.getDefault().count { it == '%' }
 
-    override val name get() = translatable.name
-    override fun getDefault() = translatable.getDefault().format(arguments[0], *arguments.drop(1).toTypedArray())
+    override fun getDefault(): String {
+        val (first, rest) = arguments.map { arg ->
+            when (arg) {
+                is Translatable -> arg.getDefault()
+                else -> arg
+            }
+        }.toVararg()
+        return translatable.getDefault().format(first, *rest)
+    }
 
     companion object {
 
