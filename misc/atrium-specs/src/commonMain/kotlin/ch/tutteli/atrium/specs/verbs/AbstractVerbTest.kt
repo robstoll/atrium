@@ -17,7 +17,7 @@ import ch.tutteli.atrium.translations.DescriptionComparableExpectation.TO_BE_LES
 import org.spekframework.spek2.Spek
 import org.spekframework.spek2.style.specification.Suite
 
-abstract class VerbSpec(
+abstract class AbstractVerbTest(
     forNonNullable: Pair<String, (subject: Int) -> Expect<Int>>,
     forNonNullableCreator: Pair<String, (subject: Int, assertionCreator: Expect<Int>.() -> Unit) -> Expect<Int>>,
     forNullable: Pair<String, (subject: Int?) -> Expect<Int?>>,
