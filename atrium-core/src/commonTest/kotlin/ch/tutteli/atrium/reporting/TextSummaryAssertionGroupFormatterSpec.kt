@@ -9,18 +9,13 @@ import ch.tutteli.atrium.specs.reporting.ToStringObjectFormatter
 import org.spekframework.spek2.Spek
 import kotlin.reflect.KClass
 
+// still Spek based, the remaining specs are migrated to kotlin-test in #2345 and #2346
 class TextSummaryAssertionGroupFormatterSpec : Spek({
 
-    include(AtriumsTextSummaryAssertionGroupFormatterSpec)
     include(AtriumsSingleAssertionGroupTypeFormatterSpec)
     include(AtriumsAssertionFormatterSpec)
 
 }) {
-    object AtriumsTextSummaryAssertionGroupFormatterSpec :
-        ch.tutteli.atrium.specs.reporting.TextSummaryAssertionGroupFormatterSpec(
-            factoryWithoutObjectFormatter(), "[Atrium's SummaryGroup...Spec] "
-        )
-
     object AtriumsSingleAssertionGroupTypeFormatterSpec :
         ch.tutteli.atrium.specs.reporting.SingleAssertionGroupTypeFormatterSpec<SummaryAssertionGroupType>(
             factory(),
@@ -35,21 +30,14 @@ class TextSummaryAssertionGroupFormatterSpec : Spek({
     )
 
     companion object {
-        private fun factoryWithoutObjectFormatter() =
-            { bulletPoints: Map<KClass<out BulletPointIdentifier>, String>, controller: AssertionFormatterController ->
-                TextSummaryAssertionGroupFormatter(
-                    bulletPoints,
-                    controller,
-                    TextSameLineAssertionPairFormatter(ToStringObjectFormatter)
-                )
-            }
-
         private fun factory() =
             { bulletPoints: Map<KClass<out BulletPointIdentifier>, String>, controller: AssertionFormatterController, objectFormatter: ObjectFormatter ->
                 TextSummaryAssertionGroupFormatter(
                     bulletPoints,
                     controller,
-                    TextSameLineAssertionPairFormatter(objectFormatter)
+                    TextSameLineAssertionPairFormatter(
+                        objectFormatter
+                    )
                 )
             }
     }
