@@ -4,13 +4,16 @@ import ch.tutteli.atrium.api.fluent.en_GB.messageToContain
 import ch.tutteli.atrium.api.fluent.en_GB.toEqual
 import ch.tutteli.atrium.api.fluent.en_GB.toThrow
 import ch.tutteli.atrium.api.verbs.internal.expect
+import ch.tutteli.atrium.api.verbs.internal.testFactory
 import ch.tutteli.atrium.reporting.translating.Translations.*
-import org.spekframework.spek2.Spek
-import org.spekframework.spek2.style.specification.describe
+import ch.tutteli.atrium.testfactories.TestFactory
+import kotlin.test.Test
 
-class TranslatableWithArgsSpec : Spek({
-    describe("creating a TranslatableWithArgs") {
-        context("for a translatable without args") {
+class TranslatableWithArgsTest {
+
+    @TestFactory
+    fun creating_a_TranslatableWithArgs() = testFactory {
+        describe("for a translatable without args") {
             it("no arguments given; throws") {
                 expect {
                     TranslatableWithArgs(HELLO, emptyList())
@@ -30,7 +33,7 @@ class TranslatableWithArgsSpec : Spek({
                 }
             }
         }
-        context("for a translatable with 1 arg") {
+        describe("for a translatable with 1 arg") {
             it("no arguments given; throws") {
                 expect {
                     TranslatableWithArgs(WITH_1_ARG, emptyList())
@@ -54,7 +57,7 @@ class TranslatableWithArgsSpec : Spek({
                 }
             }
         }
-        context("for a translatable with 2 args") {
+        describe("for a translatable with 2 args") {
             it("no arguments given; throws") {
                 expect {
                     TranslatableWithArgs(WITH_2_ARGS, emptyList())
@@ -81,7 +84,10 @@ class TranslatableWithArgsSpec : Spek({
             }
         }
     }
-})
+
+    @Test
+    fun trigger_run_gutter() = Unit
+}
 
 private enum class Translations(override val value: String) : StringBasedTranslatable {
     HELLO("hello"),
