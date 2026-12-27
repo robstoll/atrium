@@ -3,9 +3,10 @@ package ch.tutteli.atrium.api.verbs.internal
 import ch.tutteli.atrium.logic._logicAppend
 import ch.tutteli.atrium.logic.grouping
 import ch.tutteli.atrium.reporting.Text
-import ch.tutteli.atrium.specs.verbs.VerbSpec
+import ch.tutteli.atrium.specs.verbs.AbstractVerbTest
+import kotlin.test.Test
 
-object ExpectSpec : VerbSpec(
+class ExpectTest : AbstractVerbTest(
     "expect" to { subject: Int -> expect(subject) },
     "expect" to { subject: Int, assertionCreator -> expect(subject, assertionCreator) },
     "expect" to { subject: Int? -> expect(subject) },
@@ -17,4 +18,8 @@ object ExpectSpec : VerbSpec(
         _logicAppend { grouping(description, Text.Companion.EMPTY_PROVIDER, groupingActions = assertionCreator) }
     },
     "expect" to { subject -> expect(subject) },
-)
+) {
+
+    @Test
+    fun trigger_run_gutter() = Unit
+}
