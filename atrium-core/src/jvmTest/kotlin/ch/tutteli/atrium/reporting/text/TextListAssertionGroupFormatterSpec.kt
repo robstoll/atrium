@@ -1,8 +1,6 @@
 package ch.tutteli.atrium.reporting.text
 
 import ch.tutteli.atrium.assertions.BulletPointIdentifier
-import ch.tutteli.atrium.assertions.DefaultListAssertionGroupType
-import ch.tutteli.atrium.assertions.ListAssertionGroupType
 import ch.tutteli.atrium.reporting.AssertionFormatterController
 import ch.tutteli.atrium.reporting.ObjectFormatter
 import ch.tutteli.atrium.reporting.text.impl.TextListAssertionGroupFormatter
@@ -13,22 +11,12 @@ import kotlin.reflect.KClass
 class TextListAssertionGroupFormatterSpec : Spek({
 
     include(AtriumsTextListAssertionFormatterSpec)
-    include(AtriumsSingleAssertionGroupTypeFormatterSpec)
     include(AtriumsAssertionFormatterSpec)
 
 }) {
     object AtriumsTextListAssertionFormatterSpec :
         ch.tutteli.atrium.specs.reporting.TextListAssertionGroupFormatterSpec(
             factoryWithBullet(), "[Atrium's TextList...Spec] "
-        )
-
-    object AtriumsSingleAssertionGroupTypeFormatterSpec :
-        ch.tutteli.atrium.specs.reporting.SingleAssertionGroupTypeFormatterSpec<ListAssertionGroupType>(
-            factoryWithBullet(),
-            ListAssertionGroupType::class,
-            object : ListAssertionGroupType {},
-            DefaultListAssertionGroupType,
-            "[Atrium's SingleAssertionGroupType...Spec] "
         )
 
     object AtriumsAssertionFormatterSpec : ch.tutteli.atrium.specs.reporting.AssertionFormatterSpec(
