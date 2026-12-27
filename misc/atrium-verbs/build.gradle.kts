@@ -17,6 +17,7 @@ kotlin {
         commonTest {
             dependencies {
                 implementation(prefixedProject("specs"))
+                implementation(prefixedProject("api-fluent"))
             }
         }
         jvmTest {
