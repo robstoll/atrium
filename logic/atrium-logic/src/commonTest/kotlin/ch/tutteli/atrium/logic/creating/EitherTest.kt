@@ -5,6 +5,7 @@ import ch.tutteli.atrium.api.fluent.en_GB.toBeLessThan
 import ch.tutteli.atrium.api.fluent.en_GB.toStartWith
 import ch.tutteli.atrium.api.fluent.en_GB.toThrow
 import ch.tutteli.atrium.api.verbs.internal.expect
+import ch.tutteli.atrium.api.verbs.internal.testFactory
 import ch.tutteli.atrium.core.None
 import ch.tutteli.atrium.core.Some
 import ch.tutteli.atrium.creating.Expect
@@ -12,52 +13,58 @@ import ch.tutteli.atrium.logic._logic
 import ch.tutteli.atrium.logic.creating.transformers.FeatureExtractorBuilder
 import ch.tutteli.atrium.logic.extractFeature
 import ch.tutteli.atrium.reporting.Text
+import ch.tutteli.atrium.testfactories.TestFactory
 import ch.tutteli.atrium.translations.DescriptionCharSequenceExpectation
 import ch.tutteli.atrium.translations.DescriptionComparableExpectation
-import org.spekframework.spek2.Spek
-import org.spekframework.spek2.style.specification.describe
+import kotlin.test.Test
 
 /**
  * Showcase for using _logic.extractFeature
  */
-object EitherSpec : Spek({
+class EitherTest {
 
-    describe("custom Either<String, Int> with Left \"hello\"") {
-        val either: Either<String, Int> =
-            Left("hello")
-        it("toBeLeft does not throw") {
-            expect(either).toBeLeft { toStartWith("h") }
-        }
-        it("toBeRight throws AssertionError containing explanation") {
-            expect {
-                expect(either).toBeRight { toBeLessThan(2) }
-            }.toThrow<AssertionError> {
-                messageToContain(
-                    "value of Right: ❗❗ is not a Right",
-                    "${DescriptionComparableExpectation.TO_BE_LESS_THAN.getDefault()}: 2"
-                )
-            }
-        }
-    }
-
-    describe("custom Either<String, Int> with Right 1") {
-        val either: Either<String, Int> =
-            Right(1)
-        it("toBeLeft does not throw") {
-            expect {
+    @TestFactory
+    fun eitherExpectations() = testFactory {
+        describe("custom Either<String, Int> with Left \"hello\"") {
+            val either: Either<String, Int> =
+                Left("hello")
+            it("toBeLeft does not throw") {
                 expect(either).toBeLeft { toStartWith("h") }
-            }.toThrow<AssertionError> {
-                messageToContain(
-                    "value of Left: ❗❗ is not a Left",
-                    "${DescriptionCharSequenceExpectation.TO_START_WITH.getDefault()}: \"h\""
-                )
+            }
+            it("toBeRight throws AssertionError containing explanation") {
+                expect {
+                    expect(either).toBeRight { toBeLessThan(2) }
+                }.toThrow<AssertionError> {
+                    messageToContain(
+                        "value of Right: ❗❗ is not a Right",
+                        "${DescriptionComparableExpectation.TO_BE_LESS_THAN.getDefault()}: 2"
+                    )
+                }
             }
         }
-        it("toBeRight throws AssertionError containing explanation") {
-            expect(either).toBeRight { toBeLessThan(2) }
+
+        describe("custom Either<String, Int> with Right 1") {
+            val either: Either<String, Int> =
+                Right(1)
+            it("toBeLeft throws AssertionError containing explanation") {
+                expect {
+                    expect(either).toBeLeft { toStartWith("h") }
+                }.toThrow<AssertionError> {
+                    messageToContain(
+                        "value of Left: ❗❗ is not a Left",
+                        "${DescriptionCharSequenceExpectation.TO_START_WITH.getDefault()}: \"h\""
+                    )
+                }
+            }
+            it("toBeRight does not throw") {
+                expect(either).toBeRight { toBeLessThan(2) }
+            }
         }
     }
-})
+
+    @Test
+    fun trigger_run_gutter() = Unit
+}
 
 fun <A, B> Expect<Either<A, B>>.toBeLeft(): Expect<A> = extractLeft().transform()
 fun <A, B> Expect<Either<A, B>>.toBeLeft(assertionCreator: Expect<A>.() -> Unit) =
