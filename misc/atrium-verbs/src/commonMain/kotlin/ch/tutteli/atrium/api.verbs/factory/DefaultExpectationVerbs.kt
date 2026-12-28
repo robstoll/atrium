@@ -17,7 +17,7 @@ object DefaultExpectationVerbs : ExpectationVerbs {
         defaultExpect(subject)
 
     override fun <T> expect(subject: T, expectationCreator: Expect<T>.() -> Unit): Expect<T> =
-        defaultExpect(subject)
+        defaultExpect(subject, expectationCreator)
 
     override val defaultExpectGroupDescription: String
         get() = AssertionVerb.EXPECT_GROUPED.getDefault()
