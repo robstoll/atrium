@@ -5,16 +5,14 @@ import ch.tutteli.atrium.reporting.AssertionFormatterController
 import ch.tutteli.atrium.reporting.ObjectFormatter
 import ch.tutteli.atrium.reporting.text.impl.TextFeatureAssertionGroupFormatter
 import ch.tutteli.atrium.reporting.text.impl.TextSameLineAssertionPairFormatter
-import org.spekframework.spek2.Spek
+import ch.tutteli.atrium.specs.reporting.AbstractTextFeatureAssertionGroupFormatterTest
 import kotlin.reflect.KClass
+import kotlin.test.Test
 
-class TextFeatureAssertionGroupFormatterSpec : Spek({
-    include(AtriumsTextFeatureAssertionGroupFormatterSpec)
-}) {
-    object AtriumsTextFeatureAssertionGroupFormatterSpec :
-        ch.tutteli.atrium.specs.reporting.TextFeatureAssertionGroupFormatterSpec(
-            factory(), "[Atrium's TextFeature...Spec] "
-        )
+class TextFeatureAssertionGroupFormatterTest : AbstractTextFeatureAssertionGroupFormatterTest(factory()) {
+
+    @Test
+    fun trigger_run_gutter() = Unit
 
     companion object {
         internal fun factory() =
