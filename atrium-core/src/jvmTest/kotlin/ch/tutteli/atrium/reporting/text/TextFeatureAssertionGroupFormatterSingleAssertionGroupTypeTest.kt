@@ -7,7 +7,7 @@ import kotlin.test.Test
 
 class TextFeatureAssertionGroupFormatterSingleAssertionGroupTypeTest :
     AbstractSingleAssertionGroupTypeFormatterTest<FeatureAssertionGroupType>(
-        TextFeatureAssertionGroupFormatterSpec.factory(),
+        TextFeatureAssertionGroupFormatterTest.factory(),
         FeatureAssertionGroupType::class,
         object : FeatureAssertionGroupType {},
         DefaultFeatureAssertionGroupType
