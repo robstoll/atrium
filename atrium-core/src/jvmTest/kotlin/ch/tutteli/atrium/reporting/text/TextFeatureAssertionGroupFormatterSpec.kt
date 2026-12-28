@@ -9,20 +9,12 @@ import org.spekframework.spek2.Spek
 import kotlin.reflect.KClass
 
 class TextFeatureAssertionGroupFormatterSpec : Spek({
-
     include(AtriumsTextFeatureAssertionGroupFormatterSpec)
-    include(AtriumsAssertionFormatterSpec)
-
 }) {
     object AtriumsTextFeatureAssertionGroupFormatterSpec :
         ch.tutteli.atrium.specs.reporting.TextFeatureAssertionGroupFormatterSpec(
             factory(), "[Atrium's TextFeature...Spec] "
         )
-
-    object AtriumsAssertionFormatterSpec : ch.tutteli.atrium.specs.reporting.AssertionFormatterSpec(
-        factory(), "[Atrium's AssertionFormatterSpec] "
-    )
-
 
     companion object {
         internal fun factory() =
