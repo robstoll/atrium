@@ -1,5 +1,13 @@
 plugins {
-    id("ch.tutteli.gradle.plugins.spek")
+    id("build-logic.kotlin-jvm")
+}
+
+dependencies {
+    testImplementation(kotlin("test"))
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
 }
 
 tasks.named<JavaCompile>("compileTestJava") {

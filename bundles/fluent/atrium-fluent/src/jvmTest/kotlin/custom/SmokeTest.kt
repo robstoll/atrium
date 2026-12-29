@@ -12,27 +12,31 @@ import ch.tutteli.atrium.logic.createDescriptiveAssertion
 import ch.tutteli.atrium.reporting.Text
 import ch.tutteli.atrium.reporting.translating.StringBasedTranslatable
 import ch.tutteli.atrium.translations.DescriptionBasic.TO_BE
-import org.spekframework.spek2.Spek
 import java.nio.file.Paths
+import kotlin.test.Test
 
-object SmokeSpec : Spek({
-    test("see if `toEqual` can be used") {
+class SmokeTest {
+    @Test
+    fun toEqual_canBeUsed() {
         expect(1).toEqual(1)
     }
 
-    test("see if `Path.existsNot` can be used") {
+    @Test
+    fun notToExist_canBeUsed() {
         expect(Paths.get("nonExisting")).notToExist()
     }
 
-    test("see if own expectation function without i18n can be used") {
+    @Test
+    fun expectationFunctionWithoutI18nCanBeUsed() {
         expect(2).toBeEven()
         expect(1).toBeOdd()
     }
 
-    test("see if own expectation function with i18n can be used") {
+    @Test
+    fun expectationFunctionWithI18nCanBeUsed() {
         expect(4).toBeAMultipleOf(2)
     }
-})
+}
 
 fun Expect<Int>.toBeEven() =
     _logic.createAndAppend("is", Text("an even number")) { it % 2 == 0 }
