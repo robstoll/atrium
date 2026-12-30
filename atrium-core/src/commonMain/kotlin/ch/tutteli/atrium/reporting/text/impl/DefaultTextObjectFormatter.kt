@@ -30,7 +30,7 @@ abstract class TextObjectFormatterCommon : TextObjectFormatter {
      * - [String] is put in quotes and its [KClass.fullName] is omitted
      * - [CharSequence] is put in quotes, but [KClass.fullName] is used in contrast to [String]
      * - [Text] is represented as [Text.string]
-     * - [Translatable] is represented as result of its translation (by [translator])
+     * - [Translatable] is represented by its default representation (see [Translatable.getDefault])
      * - [KClass]'s format is defined by the concrete platform specific subclass.
      * - [Enum] is represented as "[toString] ([KClass.fullName])
      * - [Throwable] is represented as "[KClass.fullName]"

@@ -18,7 +18,7 @@ abstract class AbstractTextObjectFormatter : TextObjectFormatterCommon() {
      * - [String] is put in quotes and its [Class.getName] is omitted
      * - [CharSequence] is put in quotes, but [KClass.qualifiedName] is used in contrast to [String]
      * - [Text] is represented as [Text.string]
-     * - [Translatable] is represented as result of its translation (by [translator])
+     * - [Translatable] is represented by its default representation (see [Translatable.getDefault])
      * - [Class] is represented as "[Class.getSimpleName] ([Class.getName])"
      * - [KClass] is represented as "[KClass.simpleName] ([KClass.qualifiedName])" unless the [KClass.qualifiedName]
      *   differs from [Class.getName] in which case, "-- Class: [Class.getName]" is appended in addition
