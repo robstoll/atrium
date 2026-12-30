@@ -1,7 +1,7 @@
 package ch.tutteli.atrium.reporting.translating
 
 /**
- * Something which is translatable, identified by [id] with a default representation given by [getDefault].
+ * Something which is translatable and provides a default representation given by [getDefault].
  */
 interface Translatable {
 
