@@ -149,7 +149,8 @@ class DefaultIterableLikeAssertions : IterableLikeAssertions {
 
         decorateAssertion(
             // we need to use a partiallyFixedClaimGroup here and cannot use `.list` because an assertion has to fail
-            // if the subject is absent (checked in SubjectLessSpec). Since we use an emptyList in case the subject is
+            // if the subject is absent (checked via the subjectLessTest in AbstractIterableNotToHaveElementsOrNoneExpectationsTest).
+            // Since we use an emptyList in case the subject is
             // absent and in contrast to toHaveElementsAnd... (which decorates this AssertionGroup with a toHaveNext)
             // notToHaveElementsOr... functions don't fail in case of an empty list.
             // Hence, we need the additional claim
@@ -185,7 +186,8 @@ class DefaultIterableLikeAssertions : IterableLikeAssertions {
             )
         }
         // we need to use a partiallyFixedClaimGroup here and cannot use `.list` because an assertion has to fail
-        // if the subject is absent (checked in SubjectLessSpec). Since we use an emptyList in case the subject is
+        // if the subject is absent (checked via the subjectLessTest in AbstractIterableNotToHaveElementsOrAnyExpectationsTest).
+        // Since we use an emptyList in case the subject is
         // absent and in contrast to toHaveElementsAndAny we don't fail in case of an empty list,
         // we need the additional claim
         assertionBuilder.partiallyFixedClaimGroup
