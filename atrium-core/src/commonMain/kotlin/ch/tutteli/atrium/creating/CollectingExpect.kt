@@ -14,9 +14,9 @@ import ch.tutteli.atrium.creating.impl.CollectingExpectImpl
 interface CollectingExpect<T> : Expect<T> {
 
     /**
-     * Returns the [Assertion]s which have been [appended][append] to this container.
+     * Returns the [Assertion]s which have been appended to this container.
      *
-     * @return The [Assertion]s which have been [appended][append] to this container.
+     * @return The [Assertion]s which have been appended to this container.
      */
     fun getAssertions(): List<Assertion>
 
