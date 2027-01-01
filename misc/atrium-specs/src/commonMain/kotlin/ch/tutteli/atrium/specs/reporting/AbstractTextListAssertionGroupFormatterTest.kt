@@ -8,13 +8,12 @@ import ch.tutteli.atrium.reporting.AssertionFormatterController
 import ch.tutteli.atrium.reporting.ObjectFormatter
 import kotlin.reflect.KClass
 
-abstract class TextListAssertionGroupFormatterSpec(
-    testeeFactory: (Map<KClass<out BulletPointIdentifier>, String>, AssertionFormatterController, ObjectFormatter) -> AssertionFormatter,
-    describePrefix: String = "[Atrium] "
-) : TextListBasedAssertionGroupFormatterSpec<ListAssertionGroupType>(
+@Suppress("FunctionName")
+abstract class AbstractTextListAssertionGroupFormatterTest(
+    testeeFactory: (Map<KClass<out BulletPointIdentifier>, String>, AssertionFormatterController, ObjectFormatter) -> AssertionFormatter
+) : AbstractTextListBasedAssertionGroupFormatterTest<ListAssertionGroupType>(
     testeeFactory,
-    ListAssertionGroupType::class.java,
+    ListAssertionGroupType::class,
     DefaultListAssertionGroupType,
-    object : ListAssertionGroupType {},
-    describePrefix
+    object : ListAssertionGroupType {}
 )
