@@ -58,12 +58,12 @@ private fun <TestExecutableT : TestExecutable> collectDescribeAndOutputSingleTes
                 // If we should run into stack-overflow issues, then we could turn this into a tailrec function
                 // using an own stack
                 collectDescribeAndOutputSingleTest(
-                    displayName + " - " + node.displayName,
+                    displayName + " - " + cleanedDisplayName(node),
                     node.nodes,
                     testExecutableFactory
                 )
 
-            is LeafTestNode<*> -> it(displayName + " - " + node.displayName) {
+            is LeafTestNode<*> -> it(displayName + " - " + cleanedDisplayName(node)) {
                 testExecutableFactory().execute(node)
             }
         }
